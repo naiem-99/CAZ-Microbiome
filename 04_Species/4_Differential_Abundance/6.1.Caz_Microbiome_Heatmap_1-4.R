@@ -179,7 +179,7 @@ tx_colors <- c("Placebo"      = "#00CDCD",
 ps_sub_1_4_D04 <- subset_samples(Physeq_Species,
                                  Type      == "Unique" &
                                    Age_Group == "1-4 years" &
-                                   TP        == "D-04")          # ← D-04
+                                   TP        == "D-04")
 ps_sub_1_4_D04 <- prune_taxa(taxa_sums(ps_sub_1_4_D04) > 0,
                              ps_sub_1_4_D04)
 
@@ -333,7 +333,7 @@ tx_colors <- c("Placebo"      = "#00CDCD",
 ps_sub_1_4_D180 <- subset_samples(Physeq_Species,
                                   Type      == "Unique" &
                                     Age_Group == "1-4 years" &
-                                    TP        == "D-180")        # ← D-180
+                                    TP        == "D-180")
 ps_sub_1_4_D180 <- prune_taxa(taxa_sums(ps_sub_1_4_D180) > 0,
                               ps_sub_1_4_D180)
 

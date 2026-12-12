@@ -277,7 +277,6 @@ p <- ggplot(df_sp,
   geom_line(linewidth = 1.3) +
   geom_point(size = 2.5) +
   facet_wrap(~Species,ncol = 4,scales = "free_y") +
-  # 🔥 AUTO nice breaks
   scale_y_continuous(
     breaks = pretty_breaks(n = 4),   # automatically nice values
     labels = function(x) sprintf("%.2f%%", x),
@@ -290,7 +289,6 @@ p <- ggplot(df_sp,
   theme(panel.border = element_rect(color = "black",
                                     fill = NA, 
                                     linewidth = 0.8),
-        #🔥 THIS is the key (instead of geom_hline)
         panel.grid.major.y = element_line(
           color = "grey80",
           linetype = "dashed",
