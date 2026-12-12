@@ -398,7 +398,7 @@ grid.newpage()
 grid.draw(g)
 dev.off()
 
-cat("✓ Saved to:", out_dir, "\n")
+cat("Saved to:", out_dir, "\n")
 
 # ============================================================
 # [SB5] END OF PIPELINE — Stacked Bar: Age Group >=5 years

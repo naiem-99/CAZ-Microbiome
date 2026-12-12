@@ -399,7 +399,7 @@ grid.newpage()
 grid.draw(g)
 dev.off()
 
-cat("✓ Saved to:", out_dir, "\n")
+cat("Saved to:", out_dir, "\n")
 
 # ============================================================
 # [SB1] END OF PIPELINE — Stacked Bar: Age Group 1–4 years
