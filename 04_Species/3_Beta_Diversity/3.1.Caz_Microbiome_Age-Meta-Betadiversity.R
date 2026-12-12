@@ -41,7 +41,6 @@ Physeq_Species_LF <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Proce
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 
 # ==========================================================
-# 🔹 1. Subset phyloseq object (Unique only)
 # ==========================================================
 Phyloseq_sp_Uni_Age <- subset_samples(Physeq_Species, Type == "Unique")
 Phyloseq_sp_Uni_Age <- transform_sample_counts(Phyloseq_sp_Uni_Age, function(x) x / sum(x))
@@ -50,7 +49,6 @@ Phyloseq_sp_Uni_Age <- transform_sample_counts(Phyloseq_sp_Uni_Age, function(x) 
 Phyloseq_sp_Uni_Age <- prune_samples(sample_sums(Phyloseq_sp_Uni_Age) > 0, Phyloseq_sp_Uni_Age)
 Phyloseq_sp_Uni_Age <- prune_taxa(taxa_sums(Phyloseq_sp_Uni_Age) > 0, Phyloseq_sp_Uni_Age)
 # ==========================================================
-# 🔹 2. Fix metadata (VERY IMPORTANT)
 # ==========================================================
 sample_data(Phyloseq_sp_Uni_Age)$Age_Group <- factor(sample_data(Phyloseq_sp_Uni_Age)$Age_Group,
   levels = c("1-4 years", ">=5 years"))
@@ -59,21 +57,17 @@ sample_data(Phyloseq_sp_Uni_Age)$Age_Group <- factor(sample_data(Phyloseq_sp_Uni
 table(sample_data(Phyloseq_sp_Uni_Age)$Age_Group)
 
 # ==========================================================
-# 🔹 3. Distance matrix
 # ==========================================================
 age_bray_dist <- distance(Phyloseq_sp_Uni_Age, method = "bray")
 
 # ==========================================================
-# 🔹 4. PCoA Ordination
 # ==========================================================
 age_ord_bray <- ordinate(Phyloseq_sp_Uni_Age, method = "PCoA", distance = age_bray_dist)
 
 # ==========================================================
-# 🔹 5. Extract Eigenvalues
 # ==========================================================
 age_eig_vals <- age_ord_bray$values$Relative_eig * 100
 # ==========================================================
-# 🔹 6. Extract Plot Data
 # ==========================================================
 age_ord_df  <- plot_ordination(Phyloseq_sp_Uni_Age, age_ord_bray, justDF = TRUE)
 age_meta_df <- data.frame(sample_data(Phyloseq_sp_Uni_Age))
@@ -83,7 +77,6 @@ age_ord_df$TP        <- factor(age_ord_df$TP, levels = c("D-01", "D-04", "D-180"
 age_ord_df$Age_Group <- factor(age_ord_df$Age_Group, levels = c("1-4 years", ">=5 years"))
 
 # ==========================================================
-# 🔹 7. Two-Way PERMANOVA (Age_Group * TP)
 # ==========================================================
 library(vegan)
 age_permanova_res <- adonis2(age_bray_dist ~ Age_Group * TP,
@@ -93,7 +86,6 @@ age_permanova_res <- adonis2(age_bray_dist ~ Age_Group * TP,
 print(age_permanova_res)
 
 # ==========================================================
-# 🔹 8. Format p-value helper
 # ==========================================================
 age_format_p <- function(p) {
   if (is.na(p)) return("NA")
@@ -101,7 +93,6 @@ age_format_p <- function(p) {
 }
 
 # ==========================================================
-# 🔹 9. PERMANOVA annotation label (interaction term only)
 # ==========================================================
 age_label_stats <- paste0(
   "Age \u00d7 TP\n",
@@ -110,7 +101,6 @@ age_label_stats <- paste0(
 )
 
 # ==========================================================
-# 🔹 10. Colors & Shapes
 # ==========================================================
 age_tp_colors <- c("D-01"  = "#5BB8C1",
                    "D-04"  = "#7CCD7C",
@@ -124,7 +114,6 @@ age_group_shapes <- c("1-4 years"  = 21,
                       ">=5 years"  = 24)
 
 # ==========================================================
-# 🔹 11. Plot
 # ==========================================================
 age_beta_plot <- ggplot(age_ord_df, aes(x     = Axis.1,
                                         y     = Axis.2,
@@ -262,12 +251,10 @@ ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/age_beta
 # Beta diversity at different daypoints of age group regardless of treatment
 
 # ==========================================================
-# 🔹 Subset by Time Point — Age Group Analysis
 # ==========================================================
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 
 # ==========================================================
-# 🔹 1. Subset phyloseq object (Unique only)
 # ==========================================================
 Phyloseq_sp_Uni_Age <- subset_samples(Physeq_Species, Type == "Unique")
 Phyloseq_sp_Uni_Age <- transform_sample_counts(Phyloseq_sp_Uni_Age, function(x) x / sum(x))
@@ -276,7 +263,6 @@ Phyloseq_sp_Uni_Age <- transform_sample_counts(Phyloseq_sp_Uni_Age, function(x) 
 Phyloseq_sp_Uni_Age <- prune_samples(sample_sums(Phyloseq_sp_Uni_Age) > 0, Phyloseq_sp_Uni_Age)
 Phyloseq_sp_Uni_Age <- prune_taxa(taxa_sums(Phyloseq_sp_Uni_Age) > 0, Phyloseq_sp_Uni_Age)
 
-# ✅ D-01
 age_physeq_D01 <- subset_samples(Phyloseq_sp_Uni_Age, TP == "D-01")
 age_physeq_D01 <- prune_taxa(taxa_sums(age_physeq_D01) > 0, age_physeq_D01)
 
@@ -298,7 +284,6 @@ age_label_D01 <- paste0("R\u00b2 = ", round(age_perm_D01$R2[1], 4), "\n",
                         "p = ",      round(age_perm_D01$`Pr(>F)`[1], 3))
 
 # ==========================================================
-# ✅ D-04
 # ==========================================================
 age_physeq_D04 <- subset_samples(Phyloseq_sp_Uni_Age, TP == "D-04")
 age_physeq_D04 <- prune_taxa(taxa_sums(age_physeq_D04) > 0, age_physeq_D04)
@@ -321,7 +306,6 @@ age_label_D04 <- paste0("R\u00b2 = ", round(age_perm_D04$R2[1], 4), "\n",
                         "p = ",      round(age_perm_D04$`Pr(>F)`[1], 3))
 
 # ==========================================================
-# ✅ D-180
 # ==========================================================
 age_physeq_D180 <- subset_samples(Phyloseq_sp_Uni_Age, TP == "D-180")
 age_physeq_D180 <- prune_taxa(taxa_sums(age_physeq_D180) > 0, age_physeq_D180)
@@ -344,13 +328,11 @@ age_label_D180 <- paste0("R\u00b2 = ", round(age_perm_D180$R2[1], 4), "\n",
                          "p = ",      round(age_perm_D180$`Pr(>F)`[1], 3))
 
 # ==========================================================
-# 🎨 Shared Colors for Age Group
 # ==========================================================
 age_group_colors <- c("1-4 years"  = "#5BB8C1",
                       ">=5 years"  = "#E8847A")
 
 # ==========================================================
-# ✅ Plot D-01
 # ==========================================================
 age_plot_D01 <- ggplot(age_ord_df_D01,
                        aes(Axis.1, Axis.2,
@@ -382,7 +364,6 @@ age_plot_D01 <- ggplot(age_ord_df_D01,
 age_plot_D01
 
 # ==========================================================
-# ✅ Plot D-04
 # ==========================================================
 age_plot_D04 <- ggplot(age_ord_df_D04,
                        aes(Axis.1, Axis.2,
@@ -414,7 +395,6 @@ age_plot_D04 <- ggplot(age_ord_df_D04,
 age_plot_D04
 
 # ==========================================================
-# ✅ Plot D-180
 # ==========================================================
 age_plot_D180 <- ggplot(age_ord_df_D180,
                         aes(Axis.1, Axis.2,
@@ -446,7 +426,6 @@ age_plot_D180 <- ggplot(age_ord_df_D180,
 age_plot_D180
 
 # ==========================================================
-# 🔹 Combine with single shared legend on top
 # ==========================================================
 library(patchwork)
 
@@ -461,7 +440,6 @@ age_combined_plot <- (age_plot_D01 | age_plot_D04 | age_plot_D180) +
 age_combined_plot
 
 # ==========================================================
-# 💾 Save
 # ==========================================================
 ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/age_beta_bray_combined.png",
        plot   = age_combined_plot,
@@ -489,7 +467,6 @@ library(patchwork)
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 
 # ==========================================================
-# 🎨 Shared Treatment Colors
 # ==========================================================
 trt_colors <- c("Placebo"      = "#E8847A",
                 "Azithromycin" = "#5BB8C1")

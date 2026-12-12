@@ -193,7 +193,6 @@ legend_theme <- theme(
   legend.key       = element_rect(fill = "white", color = NA))
 
 # ==========================================================
-# 🎨 Shared Gender Colors
 # ==========================================================
 gender_colors <- c("Female" = "#E8847A","Male"   = "#5BB8C1")
 # ==========================================================
@@ -857,7 +856,6 @@ legend_theme <- theme(legend.position  = "top",
                       legend.key       = element_rect(fill = "white", color = NA))
 # ---------------------------------------------------------------------------
 
-# 🎨 Colors for water safety groups
 water_colors <- c("Boiled/Tubewell" = "#5BB8C1", "Tap/other sources" = "#E8847A")
 
 # ==========================================================
