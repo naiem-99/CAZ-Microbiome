@@ -27,7 +27,6 @@ library(dplyr)
 
 #Genus_Abun_MaT <- read.csv("/Users/mdnaiemhossain/2.Caz_Microbiome_02/1.Analysis_Output_Data_All/genus_filtered_matrix.csv",check.names = FALSE) %>% select(-taxonomy_id, -taxonomy_lvl) %>%select(-contains(".bracken_frac")) 
 
-# ✅ Fix column names AFTER creation
 #colnames(Genus_Abun_MaT) <- gsub("\\.filtered\\.bracken_num", "", colnames(Genus_Abun_MaT))
 
 rm(list = ls());gc()
@@ -138,5 +137,4 @@ Physeq_Genus_LF <- psmelt(Physeq_Genus_TC)
 saveRDS(Physeq_Genus_LF,"/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/Physeq_Genus_LF.rds")
 
 # ===============================
-# DONE ✅
 # ===============================
