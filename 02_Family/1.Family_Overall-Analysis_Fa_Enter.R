@@ -159,7 +159,7 @@ Family_stacked_bar <- ggplot(plotData_family,aes(x = Treatmentcode, y = Abundanc
        y = "Relative Abundance (%)",
        fill = "Family") +
   theme_classic(base_size = 14) +
-  theme(panel.spacing.x = unit(0.4, "lines"),  # 🔥 controls gap between facets
+  theme(panel.spacing.x = unit(0.4, "lines"),
         axis.text.x = element_text(angle = 45, hjust = 1),
         strip.background = element_rect(fill = "grey90", color = NA),
         strip.text = element_text(face = "bold"),
@@ -222,14 +222,14 @@ Final_ploT_RA_En_over <- ggplot(
                           labs(x = "Treatment",
                           y = "Relative Abundance",
                           title = "Enterobacteriaceae Relative Abundance (Overall)") +
-                          theme_bw(base_size = 12) +                                        # ← reduced from 16
+                          theme_bw(base_size = 12) +
                           theme(panel.spacing       = unit(0.6, "lines"),
-                         axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),  # ← explicit size
+                         axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
                          axis.text.y         = element_text(size = 10),
                          axis.title          = element_text(size = 11),
                          strip.background    = element_rect(fill = "grey90", color = "black"),
                          strip.text          = element_text(face = "bold", size = 11),
-                         plot.title          = element_text(hjust = 0.5, face = "bold", size = 12), # ← smaller title
+                         plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
                          legend.position     = "top",
                          panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
                          panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
