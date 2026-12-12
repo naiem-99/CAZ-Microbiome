@@ -113,7 +113,7 @@ Phylum_stacked_bar <- ggplot(plotData_Phylum,aes(x = Treatmentcode, y = Abundanc
                       y = "Relative Abundance (%)",
                       fill = "Phylum") +
                       theme_classic(base_size = 14) +
-                      theme(panel.spacing.x = unit(0.4, "lines"),  # 🔥 controls gap between facets
+                      theme(panel.spacing.x = unit(0.4, "lines"),
                       axis.text.x = element_text(angle = 45, hjust = 1),
                       strip.background = element_rect(fill = "grey90", color = NA),
                       strip.text = element_text(face = "bold"),
@@ -162,7 +162,7 @@ Phylum_stacked_bar_1_4 <- ggplot(plotData_Phylum_1_4,aes(x = Treatmentcode, y = 
                           y = "Relative Abundance (%)",
                           fill = "Phylum") +
                           theme_classic(base_size = 14) +
-                          theme(panel.spacing.x = unit(0.4, "lines"),  # 🔥 controls gap between facets
+                          theme(panel.spacing.x = unit(0.4, "lines"),
                           axis.text.x = element_text(angle = 45, hjust = 1),
                           strip.background = element_rect(fill = "grey90", color = NA),
                           strip.text = element_text(face = "bold"),
@@ -206,7 +206,7 @@ Phylum_stacked_bar__5 <- ggplot(plotData_Phylum__5,aes(x = Treatmentcode, y = Ab
                          y = "Relative Abundance (%)",
                          fill = "Phylum") +
                          theme_classic(base_size = 14) +
-                         theme(panel.spacing.x = unit(0.4, "lines"),  # 🔥 controls gap between facets
+                         theme(panel.spacing.x = unit(0.4, "lines"),
                          axis.text.x = element_text(angle = 45, hjust = 1),
                          strip.background = element_rect(fill = "grey90", color = NA),
                          strip.text = element_text(face = "bold"),
