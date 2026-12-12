@@ -133,18 +133,15 @@ write.csv(Alpha_merged_Meta,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Proces
 #-----------------------------Linear mixed model--------------------
 
 # =========================================================
-# 🔹 6. FIT FINAL LMM (ROBUST MODEL)
 # =========================================================
 #model_shannon <- lmer(Shannon ~ Gender + AgeYr + Weight_A +TP * Treatmentcode +(1 | PatientID),data = df_model)
 
 #summary(model_shannon)
 # =========================================================
-# 🔹 7. EXTRACT COEFFICIENTS
 # =========================================================
 #coef_table <- summary(model_shannon)$coefficients
 #df_coef <- data.frame(Term = rownames(coef_table),Estimate = coef_table[, "Estimate"],SE = coef_table[, "Std. Error"],p = coef_table[, "Pr(>|t|)"])
 # =========================================================
-# 🔹 8. COMPUTE CI + SIGNIFICANCE
 # =========================================================
 #df_coef <- df_coef %>%mutate(CI_low  = Estimate - 1.96 * SE,CI_high = Estimate + 1.96 * SE,Significance = ifelse(p < 0.05, "Significant", "Not Significant") )
 
@@ -196,21 +193,21 @@ plot_Shannon <- ggplot(
                 color = "black",width = 0.15,size = 1.8,
                 alpha = 0.85,shape = 21,stroke = 0.4) +
                 geom_boxplot(width = 0.55,outlier.shape = NA,
-                color = "black",alpha = 0.5) +                         # ← transparent so jitter shows through
+                color = "black",alpha = 0.5) +
                 facet_wrap(~TP, nrow = 1) +
                 scale_fill_manual(values = c("Placebo" = "#648FFF",
                 "Azithromycin" = "#EE6AA7"))+stat_pvalue_manual(
                 stat.test_Shannon, label = "p.adj.signif",
                 tip.length = 0.01,hide.ns = FALSE,size = 5) +
                 labs(title = "Shannon",x= NULL,y= "Shannon Index") +
-                theme_bw(base_size = 12) +                                        # ← reduced from 16
+                theme_bw(base_size = 12) +
                 theme(panel.spacing = unit(0.6, "lines"),
-                axis.text.x  = element_text(angle = 45, hjust = 1, size = 10),  # ← explicit size
+                axis.text.x  = element_text(angle = 45, hjust = 1, size = 10),
                 axis.text.y  = element_text(size = 10),
                 axis.title   = element_text(size = 11),
                 strip.background = element_rect(fill = "grey90", color = "black"),
                 strip.text       = element_text(face = "bold", size = 11),
-                plot.title       = element_text(hjust = 0.5, face = "bold", size = 12), # ← smaller title
+                plot.title       = element_text(hjust = 0.5, face = "bold", size = 12),
                 legend.position  = "none",
                 panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
                 panel.grid.minor = element_line(color = "grey92", linewidth = 0.2))
@@ -258,7 +255,7 @@ plot_Simpson <- ggplot(
                 shape = 21,stroke = 0.4) +
                 geom_boxplot(width = 0.55,
                 outlier.shape = NA,
-                color = "black",alpha = 0.5) +  # ← transparent so jitter shows through
+                color = "black",alpha = 0.5) +
                 facet_wrap(~TP, nrow = 1) +
                 scale_fill_manual(values = c(
                   "Placebo"      = "#648FFF",
@@ -270,14 +267,14 @@ plot_Simpson <- ggplot(
                 hide.ns    = FALSE,
                 size       = 5) +
                 labs(title = "Simpson",x = NULL,y = "Simpson Index") +
-                theme_bw(base_size = 12) +                                        # ← reduced from 16
+                theme_bw(base_size = 12) +
                 theme(panel.spacing       = unit(0.6, "lines"),
-                axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),  # ← explicit size
+                axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
                 axis.text.y         = element_text(size = 10),
                 axis.title          = element_text(size = 11),
                 strip.background    = element_rect(fill = "grey90", color = "black"),
                 strip.text          = element_text(face = "bold", size = 11),
-                plot.title          = element_text(hjust = 0.5, face = "bold", size = 12), # ← smaller title
+                plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
                 legend.position     = "none",
                 panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
                 panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
@@ -315,7 +312,7 @@ plot_InvSimpson <- ggplot(Alpha_merged_Meta,
                   geom_boxplot(width = 0.55,
                   outlier.shape = NA,
                   color = "black",
-                  alpha = 0.5) +                         # ← transparent so jitter shows through
+                  alpha = 0.5) +
                   facet_wrap(~TP, nrow = 1) +
                   scale_fill_manual(values = c("Placebo"= "#648FFF","Azithromycin" = "#EE6AA7"))+
                   stat_pvalue_manual(
@@ -325,14 +322,14 @@ plot_InvSimpson <- ggplot(Alpha_merged_Meta,
                   hide.ns    = FALSE,
                   size       = 5) +
                  labs(title = "InvSimpson",x = NULL,y = "InvSimpson Index")  +
-                 theme_bw(base_size = 12) +                                        # ← reduced from 16
+                 theme_bw(base_size = 12) +
                  theme(panel.spacing       = unit(0.6, "lines"),
-                 axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),  # ← explicit size
+                 axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
                  axis.text.y         = element_text(size = 10),
                  axis.title          = element_text(size = 11),
                  strip.background    = element_rect(fill = "grey90", color = "black"),
                  strip.text          = element_text(face = "bold", size = 11),
-                 plot.title          = element_text(hjust = 0.5, face = "bold", size = 12), # ← smaller title
+                 plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
                  legend.position     = "none",
                  panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
                  panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
@@ -351,7 +348,7 @@ plot_InvSimpson_ou <- ggplot(Alpha_merged_Meta,
   geom_boxplot(width = 0.55,
                outlier.shape = 1,
                color = "black",
-               alpha = 0.5) +                         # ← transparent so jitter shows through
+               alpha = 0.5) +
   facet_wrap(~TP, nrow = 1) +
   scale_fill_manual(values = c("Placebo"= "#648FFF","Azithromycin" = "#EE6AA7"))+
   stat_pvalue_manual(
@@ -361,14 +358,14 @@ plot_InvSimpson_ou <- ggplot(Alpha_merged_Meta,
     hide.ns    = FALSE,
     size       = 5) +
   labs(title = "InvSimpson",x = NULL,y = "InvSimpson Index")  +
-  theme_bw(base_size = 12) +                                        # ← reduced from 16
+  theme_bw(base_size = 12) +
   theme(panel.spacing       = unit(0.6, "lines"),
-        axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),  # ← explicit size
+        axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
         axis.text.y         = element_text(size = 10),
         axis.title          = element_text(size = 11),
         strip.background    = element_rect(fill = "grey90", color = "black"),
         strip.text          = element_text(face = "bold", size = 11),
-        plot.title          = element_text(hjust = 0.5, face = "bold", size = 12), # ← smaller title
+        plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
         legend.position     = "none",
         panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
         panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
@@ -479,11 +476,11 @@ plot_Shannon_uni <- ggplot(
                     Unique_sample_analysis_Alpha_Div,
                     aes(x = Age_Group, y = Shannon, fill = Treatmentcode)) +
                     geom_boxplot(
-                    width = 0.5,                              # ← narrower boxes to create space
+                    width = 0.5,
                     outlier.shape = NA,
                     color = "black",
                     alpha = 0.5,
-                    position = position_dodge(0.6)) +         # ← controls gap between Placebo/AZM
+                    position = position_dodge(0.6)) +
                     geom_jitter(
                     aes(fill = Treatmentcode),
                     color = "black",
@@ -493,7 +490,7 @@ plot_Shannon_uni <- ggplot(
                     stroke = 0.4,
                     position = position_jitterdodge(
                     jitter.width = 0.1,
-                    dodge.width  = 0.6)) +                  # ← must match boxplot dodge
+                    dodge.width  = 0.6)) +
                     facet_wrap(~TP, nrow = 1) +
                     scale_fill_manual(values = c(
                    "Placebo"      = "#836FFF",
@@ -537,11 +534,11 @@ plot_Simpson_uni <- ggplot(
                     Unique_sample_analysis_Alpha_Div,
                     aes(x = Age_Group, y = Simpson, fill = Treatmentcode)) +
                     geom_boxplot(
-                    width = 0.5,                              # ← narrower boxes to create space
+                    width = 0.5,
                     outlier.shape = NA,
                     color = "black",
                     alpha = 0.5,
-                    position = position_dodge(0.6)) +         # ← controls gap between Placebo/AZM
+                    position = position_dodge(0.6)) +
                     geom_jitter(
                     aes(fill = Treatmentcode),
                     color = "black",
@@ -551,7 +548,7 @@ plot_Simpson_uni <- ggplot(
                     stroke = 0.4,
                     position = position_jitterdodge(
                     jitter.width = 0.1,
-                    dodge.width  = 0.6)) +                  # ← must match boxplot dodge
+                    dodge.width  = 0.6)) +
                     facet_wrap(~TP, nrow = 1) +
                     scale_fill_manual(values = c(
                     "Placebo"      = "#836FFF",
@@ -592,11 +589,11 @@ plot_InvSimpson_uni <-  ggplot(
                          Unique_sample_analysis_Alpha_Div,
                          aes(x = Age_Group, y = InvSimpson, fill = Treatmentcode)) +
                          geom_boxplot(
-                         width = 0.5,                              # ← narrower boxes to create space
+                         width = 0.5,
                          outlier.shape = NA,
                          color = "black",
                          alpha = 0.5,
-                         position = position_dodge(0.6)) +         # ← controls gap between Placebo/AZM
+                         position = position_dodge(0.6)) +
                          geom_jitter(
                          aes(fill = Treatmentcode),
                          color = "black",
@@ -606,7 +603,7 @@ plot_InvSimpson_uni <-  ggplot(
                          stroke = 0.4,
                          position = position_jitterdodge(
                          jitter.width = 0.1,
-                         dodge.width  = 0.6)) +                  # ← must match boxplot dodge
+                         dodge.width  = 0.6)) +
                          facet_wrap(~TP, nrow = 1) +
                          scale_fill_manual(values = c(
                         "Placebo"      = "#836FFF",
