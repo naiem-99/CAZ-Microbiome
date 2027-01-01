@@ -1,17 +1,17 @@
-#JUST TO SEE
+# ── Linear mixed model of Shannon diversity ───────────────────────────────────
 
 library(lme4)
 library(lmerTest)
 
 Alpha_merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Alpha_merged_Meta_estimate_richness.csv", check.names = FALSE)
 
-# Ensure factors are set up correctly
 Alpha_merged_Meta$TP            <- factor(Alpha_merged_Meta$TP, levels = c("D-01", "D-04", "D-180"))
 Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode, levels = c("Placebo", "Azithromycin"))
 Alpha_merged_Meta$CAZ_HH        <- factor(Alpha_merged_Meta$CAZ_HH)
 library(rlang)
 
-# ── Shannon diversity ──────────────────────────────────────────────
+# ── Model with brackets scaffolded by wilcox_test ─────────────────────────────
+
 library(lme4)
 library(lmerTest)
 library(emmeans)
@@ -20,28 +20,27 @@ library(ggpubr)
 library(rstatix)
 library(dplyr)
 
-# ── Ensure factor order ─────────────────────────────────────────────
 Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode,
                                           levels = c("Placebo", "Azithromycin"))
 Alpha_merged_Meta$TP <- factor(Alpha_merged_Meta$TP,
                                levels = c("D-01", "D-04", "D-180"))
 Alpha_merged_Meta$CAZ_HH <- factor(Alpha_merged_Meta$CAZ_HH)
 
-# ── Fit the mixed model ──────────────────────────────────────────────
+# Mixed model with household (CAZ_HH) as random intercept
 mod_shannon <- lmer(Shannon ~ TP * Treatmentcode + (1 | CAZ_HH),
                     data = Alpha_merged_Meta)
 
 summary(mod_shannon)
 anova(mod_shannon)
 
-# ── Pairwise Placebo vs Azithromycin contrasts, within each TP ──────
+# Pairwise Placebo vs Azithromycin contrasts, within each TP
 emm_contrasts <- emmeans(mod_shannon, pairwise ~ Treatmentcode | TP,adjust = "tukey")$contrasts %>%as.data.frame()
 
 emm_contrasts
 
-# ── Build a stat.test-style dataframe for stat_pvalue_manual ────────
-# Use wilcox_test purely as a scaffold to get correct xmin/xmax/y.position
-# per facet, then overwrite p-values with the lmer/emmeans results
+# Stat table for stat_pvalue_manual: wilcox_test is used purely as a scaffold
+# to get correct xmin/xmax/y.position per facet, then the p-values are
+# overwritten with the lmer/emmeans results
 stat.test_Shannon <- Alpha_merged_Meta %>%
   group_by(TP) %>%
   wilcox_test(Shannon ~ Treatmentcode) %>%
@@ -60,7 +59,6 @@ stat.test_Shannon <- Alpha_merged_Meta %>%
 
 stat.test_Shannon
 
-# ── Plot ──────────────────────────────────────────────────────────────
 plot_Shannon <- ggplot(
   Alpha_merged_Meta,
   aes(x = Treatmentcode, y = Shannon, fill = Treatmentcode)) +
@@ -99,10 +97,9 @@ plot_Shannon
 ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_Shannon_lmm.png",
        plot = plot_Shannon, width = 7.8, height = 7.8, dpi = 800)
 
+# ── Alternative: brackets placed manually, no wilcox_test ─────────────────────
 
-
-#--------------- no wilcox----------------------------
-#https://github.com/lhsnam/longitudinal_microbiome_2023/tree/main/R%20files
+# Reference: https://github.com/lhsnam/longitudinal_microbiome_2023/tree/main/R%20files
 
 library(lme4)
 library(lmerTest)
@@ -111,29 +108,27 @@ library(ggplot2)
 library(ggpubr)
 library(dplyr)
 
-# ── Ensure factor order ─────────────────────────────────────────────
 Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode,
                                           levels = c("Placebo", "Azithromycin"))
 Alpha_merged_Meta$TP <- factor(Alpha_merged_Meta$TP,
                                levels = c("D-01", "D-04", "D-180"))
 Alpha_merged_Meta$CAZ_HH <- factor(Alpha_merged_Meta$CAZ_HH)
 
-# ── Fit the mixed model ──────────────────────────────────────────────
+# Mixed model with household (CAZ_HH) as random intercept
 mod_shannon <- lmer(Shannon ~ TP * Treatmentcode + (1 | CAZ_HH),
                     data = Alpha_merged_Meta)
 
 summary(mod_shannon)
 anova(mod_shannon)
 
-# ── Pairwise Placebo vs Azithromycin contrasts, within each TP ──────
+# Pairwise Placebo vs Azithromycin contrasts, within each TP
 emm_contrasts <- emmeans(mod_shannon, pairwise ~ Treatmentcode | TP,
                          adjust = "tukey")$contrasts %>%
   as.data.frame()
 
 emm_contrasts
 
-# ── Build bracket positions manually (no wilcox_test) ────────────────
-# x = 1 is Placebo, x = 2 is Azithromycin within each facet
+# Bracket positions: x = 1 is Placebo, x = 2 is Azithromycin within each facet
 y_max_by_TP <- Alpha_merged_Meta %>%
   group_by(TP) %>%
   summarise(y.position = max(Shannon, na.rm = TRUE) * 1.05, .groups = "drop")
@@ -155,7 +150,6 @@ stat.test_Shannon <- emm_contrasts %>%
 
 stat.test_Shannon
 
-# ── Plot ──────────────────────────────────────────────────────────────
 plot_Shannon <- ggplot(
   Alpha_merged_Meta,
   aes(x = Treatmentcode, y = Shannon, fill = Treatmentcode)) +

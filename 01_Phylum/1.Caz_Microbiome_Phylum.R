@@ -1,7 +1,10 @@
-#------------------- Set Directory------------------------------------------------
+# ── Working directory ─────────────────────────────────────────────────────────
+
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum")
 getwd()
-#-----------------load packages----------------------------------------------------
+
+# ── Libraries ─────────────────────────────────────────────────────────────────
+
 library(dplyr)
 library(ggplot2)
 library(scales)
@@ -9,64 +12,62 @@ library(grid)
 library(stringr)
 library(tibble)
 library(phyloseq)
-#----------------------------------------------------------------------------------------------
+
+# ── Abundance data ────────────────────────────────────────────────────────────
+
 list.files()
 rm(list = ls());gc()
 Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
-#------------------------------ Phylum  Level Analysis (with age group)--------------------------
-#---------------- Read The Data -----------------------------------------------------------------
 Caz_Phylum <-read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/phylum_Bacteria_matrix.csv", check.names = F) %>%
   select(-taxonomy_id, -taxonomy_lvl, -contains(".bracken_frac")) %>%
   rename_with(~ gsub("\\.bracken_num", "", .))%>%column_to_rownames("name") %>%   
-  t() %>%                          # transpose
-  as.data.frame() %>%              # matrix → data.frame
+  t() %>%
+  as.data.frame() %>%
   rownames_to_column("SampleID") %>%
   mutate(SampleID = str_replace(SampleID,"(DS-)(\\d+)$",function(x) {
     prefix <- str_match(x, "(DS-)")[,2]
     num    <- str_match(x, "(\\d+)$")[,2]
     paste0(prefix, str_pad(num, width = 4, pad = "0"))}))
 
-#---------------------------------------------------------------------------------------------
-#Check the dimension of the data and save the file
 dim(Caz_Phylum)
 dir.create("/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/Processed_File_Phy")
 write.csv(Caz_Phylum,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/Processed_File_Phy/Caz_Phylum_processed.csv",row.names = F)
-#--------------------------------Merge the data--------------------------------------------------------
+
 Merged_Phylum <- Merged_Meta%>%left_join(Caz_Phylum , by = "SampleID")
 dim(Merged_Phylum)
 write.csv(Merged_Phylum,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/Processed_File_Phy/Caz_Phylum_merged.csv",row.names = F)
 
-#--------------------- Build  phyloseq object from Phylum abundence file ---------------------
+# ── Build the phyloseq object ─────────────────────────────────────────────────
+
 Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
-#-- The phyloseq object require the matrix file ( abundence)
+
+# Abundance matrix (samples x phyla)
 Abundence_Matrix_Phylum <- Caz_Phylum %>%dplyr::filter(SampleID %in% Merged_Phylum$SampleID) %>%column_to_rownames("SampleID") %>%data.matrix()
 dim(Abundence_Matrix_Phylum)
-#-------------------------As There was a error  while sequencing run of a sample---------------
+
+# 12204-DS-0009 is removed because of a sequencing-run error
 Merged_Meta_req_Phylum <- Merged_Meta %>% filter(SampleID!="12204-DS-0009")%>%column_to_rownames("SampleID")
 dim(Merged_Meta_req_Phylum)
-# ===============================------------------------------------------------------
-#OTU_Phylum <- otu_table(Abundence_Matrix_Phylum, taxa_are_rows = FALSE)
 META_Phylum <- sample_data(Merged_Meta_req_Phylum)
-# ===============================-----------------------------------------------------
-# MATCH SAMPLE ORDER (CRITICAL)--------------------------------------------------------
+
+# Match the sample order of the two tables before building the object
 Abundence_Matrix_Phylum <- Abundence_Matrix_Phylum[rownames(META_Phylum), , drop = FALSE]
-# rebuild after matching----------------------------------------------------------------
 OTU_Phylum <- otu_table(Abundence_Matrix_Phylum, taxa_are_rows = FALSE)
-# ===================================================================================
-# --------------BUILD PHYLOSEQ-------------------------------------------------------
-# ===============================----------------------------------------------------
 tax_Phylum <- data.frame(Phylum = colnames(Abundence_Matrix_Phylum))
 rownames(tax_Phylum) <- colnames(Abundence_Matrix_Phylum)
 tax_Phylum <- tax_table(as.matrix(tax_Phylum))
 Physeq_Phylum <- phyloseq(OTU_Phylum, META_Phylum, tax_Phylum)
-#----------------------------Filteration---------------------------------------------
+
+# Drop empty samples and taxa
 Physeq_Phylum <- prune_samples(sample_sums(Physeq_Phylum) > 0, Physeq_Phylum)
 Physeq_Phylum <- prune_taxa(taxa_sums(Physeq_Phylum)>0, Physeq_Phylum)
-#--------- transforms absolute abundance data into relative abundance--------------
+
+# Relative abundance
 Physeq_rel_Phylum <- transform_sample_counts(Physeq_Phylum,function(x) x / sum(x))
-#---------------------------------------------------------------------------------
+
+# ── Stacked bar plot: all samples ─────────────────────────────────────────────
 
 topN = 10# all others will be grouped in "Others"
 
@@ -78,7 +79,7 @@ topPhylum  <- Physeq_rel_Phylum %>%
               row_number()<=topN~Phylum, row_number()>topN~'Others')))%>% 
               dplyr::select(-Abundance) %>%head(n=topN+1)
 
-### CREATE an object that will be fed into ggplot
+# Mean abundance per timepoint and treatment
 plotData_Phylum <- Physeq_rel_Phylum%>%
   psmelt %>%inner_join(.,topPhylum , by="Phylum") %>%
   aggregate(Abundance~TP+aggPhylum+Treatmentcode,data=., FUN=mean)%>%
@@ -87,7 +88,7 @@ plotData_Phylum <- Physeq_rel_Phylum%>%
 
 plotData_Phylum$Phylum <- factor(plotData_Phylum$Phylum ,levels = plotData_Phylum %>%group_by(Phylum) %>%summarise(total = sum(Abundance)) %>%arrange(desc(total)) %>%pull(Phylum))
 
-# Preserved color mapping from RColorBrewer Set3 (top 10 + Others)
+# Colors from RColorBrewer Set3 (top 10 + Others)
 phylum_colors <- c(
   "Actinomycetota"          = "#8DD3C7",
   "Bacillota"               = "#FFFFB3",
@@ -106,7 +107,6 @@ Phylum_stacked_bar <- ggplot(plotData_Phylum,aes(x = Treatmentcode, y = Abundanc
                       facet_grid(~TP, scales = "fixed", space = "fixed") +
                       scale_y_continuous(labels = scales::percent_format(accuracy = 1),expand = c(0, 0)) +
                       scale_x_discrete(expand = c(0, 0)) +
-                      #scale_fill_brewer(palette = "Set3") +
                       scale_fill_manual(values = phylum_colors)+
                       labs(title = "Phylum-Level Microbial Composition (Overall)",
                       x = "",
@@ -120,28 +120,24 @@ Phylum_stacked_bar <- ggplot(plotData_Phylum,aes(x = Treatmentcode, y = Abundanc
                       plot.title = element_text(hjust = 0.5, face = "bold"),
                       legend.position = "right",
                       legend.title = element_text(face = "bold"))
-#------------------------------------------------------------------------------
 Phylum_stacked_bar
 
 dir.create("/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/1.Phylum_Analysis")
 
-
 ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/1.Phylum_Analysis/Phylum_stacked_bar_Overall.png", plot = Phylum_stacked_bar,width = 8.5,height = 8,dpi=800)
 
-#-----------------------------------------------------------------------------------------------------------------------
+# ── Stacked bar plot: age 1-4 years (Unique samples) ──────────────────────────
 
 table(Physeq_rel_Phylum@sam_data$Age_Group)
 Unique_Sam_Phy <- subset_samples(Physeq_rel_Phylum, Type == "Unique")
 
 Age_Geoup_1_4_Phy <-subset_samples(Unique_Sam_Phy, Age_Group =="1-4 years")
-#For 5 and above
-topN = 10# all others will be grouped in "Others"
+topN = 10
 
 topPhylum_1_4 <- Age_Geoup_1_4_Phy %>%psmelt %>% group_by(Phylum) %>% summarise(Abundance=sum(Abundance))%>%
   arrange(desc(Abundance)) %>% mutate(aggPhylum=as.factor(case_when(
     row_number()<=topN~Phylum, row_number()>topN~'Others'))) %>% dplyr::select(-Abundance) %>%head(n=topN+1)
 
-### CREATE an object that will be fed into ggplot
 plotData_Phylum_1_4 <- Age_Geoup_1_4_Phy %>%
                        psmelt %>%inner_join(.,topPhylum_1_4, by="Phylum") %>%
                        aggregate(Abundance~TP+aggPhylum+Treatmentcode,data=., FUN=mean)%>%
@@ -155,7 +151,6 @@ Phylum_stacked_bar_1_4 <- ggplot(plotData_Phylum_1_4,aes(x = Treatmentcode, y = 
                           facet_grid(~TP, scales = "fixed", space = "fixed") +
                           scale_y_continuous(labels = scales::percent_format(accuracy = 1),expand = c(0, 0)) +
                           scale_x_discrete(expand = c(0, 0)) +
-                          #scale_fill_brewer(palette = "Set3") +
                           scale_fill_manual(values = phylum_colors)+
                           labs(title = "Phylum-Level Microbial Composition (1-4 yrs)",
                           x = "",
@@ -172,20 +167,18 @@ Phylum_stacked_bar_1_4 <- ggplot(plotData_Phylum_1_4,aes(x = Treatmentcode, y = 
 
 Phylum_stacked_bar_1_4
 
-#-------------------------------------------------------------------------------------
 ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/1.Phylum_Analysis/Phylum_stacked_bar_1_4.png", plot = Phylum_stacked_bar_1_4,width = 8.5,height = 8,dpi=800)
-#_------------------------------------------------------------------------#
+
+# ── Stacked bar plot: age >=5 years (Unique samples) ──────────────────────────
+
 Age_Geoup__5_Phy <-subset_samples(Unique_Sam_Phy, Age_Group ==">=5 years")
 
-#For 5 and above
-
-topN = 10# all others will be grouped in "Others"
+topN = 10
 
 topPhylum__5 <- Age_Geoup__5_Phy %>%psmelt %>% group_by(Phylum) %>% summarise(Abundance=sum(Abundance))%>%
   arrange(desc(Abundance)) %>% mutate(aggPhylum=as.factor(case_when(
     row_number()<=topN~Phylum, row_number()>topN~'Others'))) %>% dplyr::select(-Abundance) %>%head(n=topN+1)
 
-### CREATE an object that will be fed into ggplot
 plotData_Phylum__5 <- Age_Geoup__5_Phy %>%
                       psmelt %>%inner_join(.,topPhylum__5, by="Phylum") %>%
                       aggregate(Abundance~TP+aggPhylum+Treatmentcode,data=., FUN=mean)%>%
@@ -199,7 +192,6 @@ Phylum_stacked_bar__5 <- ggplot(plotData_Phylum__5,aes(x = Treatmentcode, y = Ab
                          facet_grid(~TP, scales = "fixed", space = "fixed") +
                          scale_y_continuous(labels = scales::percent_format(accuracy = 1),expand = c(0, 0)) +
                          scale_x_discrete(expand = c(0, 0)) +
-                         #scale_fill_brewer(palette = "Set3") +
                          scale_fill_manual(values = phylum_colors)+
                          labs(title = "Phylum-Level Microbial Composition (>=5 yrs)",
                          x = "",
@@ -215,9 +207,5 @@ Phylum_stacked_bar__5 <- ggplot(plotData_Phylum__5,aes(x = Treatmentcode, y = Ab
                          legend.title = element_text(face = "bold"))
 
 Phylum_stacked_bar__5
-#-------------------------------------------------------------------------------------
 ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Phylum/1.Phylum_Analysis/Phylum_stacked_bar__5.png", plot = Phylum_stacked_bar__5,width = 8.5,height = 8,dpi=800)
-#-----------------------------------------------------------------------------------------------------------------------------------------
-#-----------------------------------------------------------------------------------------------------------------------------------------
 dev.off()
-#-------------------------- Done ---------------------------------------------------------------------------------------------------------

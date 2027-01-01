@@ -1,17 +1,14 @@
+# ── CLR-transformed heatmaps of the top 40 species: age >=5 years ─────────────
 
+# One heatmap per timepoint: D-01, D-04 and D-180.
+
+# ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/5_or_greater")
 getwd()
-#---------------------------------------------------------------------------------
-#-----------------load packages----------------------------------------------------
-#-----------------------------------------------------------------------------------
 
+# ── Libraries ─────────────────────────────────────────────────────────────────
 
-# ================================================================
-# CLR-transformed heatmap — Top 40 species
-# Age: >=5 years | D-01, D-04, D-180
-# All three timepoints in one script
-# ================================================================
 library(phyloseq)
 library(ComplexHeatmap)
 library(circlize)
@@ -34,10 +31,7 @@ Physeq_Species <- readRDS(
 tx_colors <- c("Placebo"      = "#0072B2",
                "Azithromycin" = "#D55E00")
 
-
-# ================================================================
-# HEATMAP 1 — Age: >=5 years | D-01
-# ================================================================
+# ── Heatmap 1: D-01 ───────────────────────────────────────────────────────────
 
 ps_sub_5plus_D01 <- subset_samples(Physeq_Species,
                                    Type      == "Unique" &
@@ -141,9 +135,7 @@ draw(hm_5plus_D01,
 dev.off()
 cat("Saved: Heatmap_CLR_5plus_D01.png\n")
 
-# ================================================================
-# HEATMAP 2 — Age: >=5 years | D-04
-# ================================================================
+# ── Heatmap 2: D-04 ───────────────────────────────────────────────────────────
 
 ps_sub_5plus_D04 <- subset_samples(Physeq_Species,
                                    Type      == "Unique" &
@@ -247,9 +239,7 @@ draw(hm_5plus_D04,
 dev.off()
 cat("Saved: Heatmap_CLR_5plus_D04.png\n")
 
-# ================================================================
-# HEATMAP 3 — Age: >=5 years | D-180
-# ================================================================
+# ── Heatmap 3: D-180 ──────────────────────────────────────────────────────────
 
 ps_sub_5plus_D180 <- subset_samples(Physeq_Species,
                                     Type      == "Unique" &

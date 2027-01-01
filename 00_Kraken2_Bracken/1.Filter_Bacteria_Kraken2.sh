@@ -1,10 +1,14 @@
 #!/bin/bash
 
+# ── Paths ─────────────────────────────────────────────────────────────────────
+
 REPORT_DIR="/data/pam/team216/ma32/scratch/metagenome/caz/report_kraken2"
 
 OUT_DIR="/data/pam/team216/ma32/scratch/metagenome/caz/report_kraken2_bacteria"
 
 mkdir -p "$OUT_DIR"
+
+# ── Keep only the bacterial subtree of each Kraken2 report ────────────────────
 
 for file in "$REPORT_DIR"/*.kreport; do
 
