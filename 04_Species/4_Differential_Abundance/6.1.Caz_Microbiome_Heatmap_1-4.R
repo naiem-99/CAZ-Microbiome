@@ -28,7 +28,7 @@ Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processe
 tx_colors <- c("Placebo"      = "#00CDCD",   "Azithromycin" = "#FF3E96")
 
 # Step 1: Subset
-ps_sub <- subset_samples(Physeq_Species, Type == "Unique" & Age_Group == "1-4 years" & TP == "D-01")
+ps_sub <- subset_samples(Physeq_Species,Type == "Unique" & Age_Group == "1-4 years" & TP == "D-01")
 ps_sub <- prune_taxa(taxa_sums(ps_sub) > 0, ps_sub)
 
 # Step 2: Top 40 by mean relative abundance
@@ -165,7 +165,7 @@ ps_sub_1_4_D04 <- prune_taxa(taxa_sums(ps_sub_1_4_D04) > 0,
 # Step 2: Top 40 by mean relative abundance
 ps_ra_1_4_D04  <- transform_sample_counts(ps_sub_1_4_D04,
                                           function(x) x / sum(x))
-top40_1_4_D04  <- names(sort(taxa_sums(ps_ra_1_4_D04), decreasing = TRUE))[1:40]
+top40_1_4_D04  <- names(sort(taxa_sums(ps_ra_1_4_D04),decreasing = TRUE))[1:40]
 
 ps_top_1_4_D04 <- prune_taxa(top40_1_4_D04, ps_sub_1_4_D04)
 
@@ -322,7 +322,7 @@ mat_clr_1_4_D180 <- t(decostand(t(otu_raw_1_4_D180 + 0.5),
                                 MARGIN = 1))
 
 # Step 4: Metadata
-meta_1_4_D180 <- data.frame(sample_data(ps_top_1_4_D180), stringsAsFactors = FALSE)
+meta_1_4_D180 <- data.frame(sample_data(ps_top_1_4_D180),stringsAsFactors = FALSE)
 
 meta_1_4_D180 <- meta_1_4_D180[colnames(mat_clr_1_4_D180), , drop = FALSE]
 

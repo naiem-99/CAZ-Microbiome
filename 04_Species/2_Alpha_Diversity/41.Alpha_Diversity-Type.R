@@ -1,5 +1,3 @@
-# ── Alpha diversity by household type ─────────────────────────────────────────
-
 # ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species")
@@ -20,157 +18,157 @@ library(rstatix)
 
 # ── Alpha diversity data ──────────────────────────────────────────────────────
 
-Alpha_merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Alpha_merged_Meta_estimate_richness.csv", check.names = F)
+Alpha_merged_Meta <-read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Alpha_merged_Meta_estimate_richness.csv", check.names =F)
 summary(Alpha_merged_Meta$Observed)
 summary(Alpha_merged_Meta$Chao1)
 
 # ── Shannon: Placebo vs Azithromycin ──────────────────────────────────────────
 
-Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode, levels = c("Placebo", "Azithromycin"))
-Alpha_merged_Meta$TP <- factor(Alpha_merged_Meta$TP, levels = c("D-01", "D-04", "D-180"))
+Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode,levels = c("Placebo", "Azithromycin"))
+Alpha_merged_Meta$TP <- factor(Alpha_merged_Meta$TP,levels = c("D-01", "D-04", "D-180"))
 
 # Wilcoxon test at each timepoint (BH-adjusted)
 library(rstatix)
-stat.test_Shannon <- Alpha_merged_Meta %>% group_by(TP) %>%
-  wilcox_test(Shannon ~ Treatmentcode) %>%
-  adjust_pvalue(method = "BH") %>%
-  add_significance() %>%
-  add_xy_position(x = "Treatmentcode")
+stat.test_Shannon<- Alpha_merged_Meta %>%group_by(TP)%>%
+                    wilcox_test(Shannon ~ Treatmentcode) %>%
+                    adjust_pvalue(method = "BH") %>%
+                    add_significance()%>%
+                    add_xy_position(x = "Treatmentcode")
 
 plot_Shannon <- ggplot(
-  Alpha_merged_Meta,
-  aes(x = Treatmentcode,
-      y = Shannon,
-      fill = Treatmentcode)) +
-  geom_jitter(aes(fill = Treatmentcode),
-              color = "black", width = 0.15, size = 1.8,
-              alpha = 0.85, shape = 21, stroke = 0.4) +
-  geom_boxplot(width = 0.55, outlier.shape = NA,
-               color = "black", alpha = 0.5) +
-  facet_wrap(~TP, nrow = 1) +
-  scale_fill_manual(values = c("Placebo" = "#648FFF",
-                               "Azithromycin" = "#EE6AA7")) + stat_pvalue_manual(
-                                 stat.test_Shannon, label = "p.adj.signif",
-                                 tip.length = 0.01, hide.ns = FALSE, size = 5) +
-  labs(title = "Shannon", x = NULL, y = "Shannon Index") +
-  theme_bw(base_size = 12) +
-  theme(panel.spacing = unit(0.6, "lines"),
-        axis.text.x  = element_text(angle = 45, hjust = 1, size = 10),
-        axis.text.y  = element_text(size = 10),
-        axis.title   = element_text(size = 11),
-        strip.background = element_rect(fill = "grey90", color = "black"),
-        strip.text       = element_text(face = "bold", size = 11),
-        plot.title       = element_text(hjust = 0.5, face = "bold", size = 12),
-        legend.position  = "none",
-        panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
-        panel.grid.minor = element_line(color = "grey92", linewidth = 0.2))
+                Alpha_merged_Meta,
+                aes(x = Treatmentcode, 
+                    y = Shannon, 
+                    fill = Treatmentcode)) +
+                geom_jitter(aes(fill = Treatmentcode),
+                color = "black",width = 0.15,size = 1.8,
+                alpha = 0.85,shape = 21,stroke = 0.4) +
+                geom_boxplot(width = 0.55,outlier.shape = NA,
+                color = "black",alpha = 0.5) +
+                facet_wrap(~TP, nrow = 1) +
+                scale_fill_manual(values = c("Placebo" = "#648FFF",
+                "Azithromycin" = "#EE6AA7"))+stat_pvalue_manual(
+                stat.test_Shannon, label = "p.adj.signif",
+                tip.length = 0.01,hide.ns = FALSE,size = 5) +
+                labs(title = "Shannon",x= NULL,y= "Shannon Index") +
+                theme_bw(base_size = 12) +
+                theme(panel.spacing = unit(0.6, "lines"),
+                axis.text.x  = element_text(angle = 45, hjust = 1, size = 10),
+                axis.text.y  = element_text(size = 10),
+                axis.title   = element_text(size = 11),
+                strip.background = element_rect(fill = "grey90", color = "black"),
+                strip.text       = element_text(face = "bold", size = 11),
+                plot.title       = element_text(hjust = 0.5, face = "bold", size = 12),
+                legend.position  = "none",
+                panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
+                panel.grid.minor = element_line(color = "grey92", linewidth = 0.2))
 
 plot_Shannon
 dir.create("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis")
 library(ggpubr)
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_Shannon.png", plot = plot_Shannon, width = 7.8, height = 7.8, dpi = 800)
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_Shannon.png", plot = plot_Shannon,width = 7.8,height = 7.8,dpi = 800)
 summary(Alpha_merged_Meta$Shannon)
 
 # ── Simpson: Placebo vs Azithromycin ──────────────────────────────────────────
 
 # Wilcoxon test at each timepoint (BH-adjusted)
-stat.test_Simpson <- Alpha_merged_Meta %>% group_by(TP) %>%
-  wilcox_test(Simpson ~ Treatmentcode) %>%
-  adjust_pvalue(method = "BH") %>%
-  add_significance() %>%
-  add_xy_position(x = "Treatmentcode")
+stat.test_Simpson <- Alpha_merged_Meta %>%group_by(TP)%>%
+                     wilcox_test(Simpson ~ Treatmentcode) %>%
+                     adjust_pvalue(method = "BH") %>%
+                     add_significance()%>%
+                     add_xy_position(x = "Treatmentcode")
 
 plot_Simpson <- ggplot(
-  Alpha_merged_Meta,
-  aes(x = Treatmentcode,
-      y = Simpson,
-      fill = Treatmentcode)) +
-  geom_jitter(
-    aes(fill = Treatmentcode),
-    color = "black", width = 0.15,
-    size = 1.8, alpha = 0.85,
-    shape = 21, stroke = 0.4) +
-  geom_boxplot(width = 0.55,
-               outlier.shape = NA,
-               color = "black", alpha = 0.5) +
-  facet_wrap(~TP, nrow = 1) +
-  scale_fill_manual(values = c(
-    "Placebo"      = "#648FFF",
-    "Azithromycin" = "#EE6AA7")) +
-  stat_pvalue_manual(
-    stat.test_Simpson,
-    label      = "p.adj.signif",
-    tip.length = 0.01,
-    hide.ns    = FALSE,
-    size       = 5) +
-  labs(title = "Simpson", x = NULL, y = "Simpson Index") +
-  theme_bw(base_size = 12) +
-  theme(panel.spacing       = unit(0.6, "lines"),
-        axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
-        axis.text.y         = element_text(size = 10),
-        axis.title          = element_text(size = 11),
-        strip.background    = element_rect(fill = "grey90", color = "black"),
-        strip.text          = element_text(face = "bold", size = 11),
-        plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
-        legend.position     = "none",
-        panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
-        panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
+                Alpha_merged_Meta,
+                aes(x = Treatmentcode, 
+                    y = Simpson, 
+                    fill = Treatmentcode)) +
+                geom_jitter(
+                aes(fill = Treatmentcode),
+                color = "black",width = 0.15,
+                size = 1.8,alpha = 0.85,
+                shape = 21,stroke = 0.4) +
+                geom_boxplot(width = 0.55,
+                outlier.shape = NA,
+                color = "black",alpha = 0.5) +
+                facet_wrap(~TP, nrow = 1) +
+                scale_fill_manual(values = c(
+                  "Placebo"      = "#648FFF",
+                  "Azithromycin" = "#EE6AA7"))+
+                stat_pvalue_manual(
+                stat.test_Simpson,
+                label      = "p.adj.signif",
+                tip.length = 0.01,
+                hide.ns    = FALSE,
+                size       = 5) +
+                labs(title = "Simpson",x = NULL,y = "Simpson Index") +
+                theme_bw(base_size = 12) +
+                theme(panel.spacing       = unit(0.6, "lines"),
+                axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
+                axis.text.y         = element_text(size = 10),
+                axis.title          = element_text(size = 11),
+                strip.background    = element_rect(fill = "grey90", color = "black"),
+                strip.text          = element_text(face = "bold", size = 11),
+                plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
+                legend.position     = "none",
+                panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
+                panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
 
 plot_Simpson
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_Simpson.png", plot = plot_Simpson, width = 7.8, height = 7.8, dpi = 800)
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_Simpson.png", plot = plot_Simpson,width = 7.8,height = 7.8,dpi = 800)
 
 # ── InvSimpson: Placebo vs Azithromycin ───────────────────────────────────────
 
 # Wilcoxon test at each timepoint (BH-adjusted)
-stat.test_InvSimpson <- Alpha_merged_Meta %>% group_by(TP) %>% wilcox_test(InvSimpson ~ Treatmentcode) %>%
-  adjust_pvalue(method = "BH") %>% add_significance() %>% add_xy_position(x = "Treatmentcode")
+stat.test_InvSimpson <- Alpha_merged_Meta %>%group_by(TP)%>%wilcox_test(InvSimpson ~ Treatmentcode) %>%
+  adjust_pvalue(method = "BH") %>%add_significance()%>%add_xy_position(x = "Treatmentcode")
 
 plot_InvSimpson <- ggplot(Alpha_merged_Meta,
-                          aes(x = Treatmentcode, y = InvSimpson, fill = Treatmentcode)) +
-  geom_jitter(aes(fill = Treatmentcode),
-              color = "black",
-              width = 0.15,
-              size = 1.8,
-              alpha = 0.85,
-              shape = 21,
-              stroke = 0.4) +
-  geom_boxplot(width = 0.55,
-               outlier.shape = NA,
-               color = "black",
-               alpha = 0.5) +
-  facet_wrap(~TP, nrow = 1) +
-  scale_fill_manual(values = c("Placebo" = "#648FFF", "Azithromycin" = "#EE6AA7")) +
-  stat_pvalue_manual(
-    stat.test_InvSimpson,
-    label      = "p.adj.signif",
-    tip.length = 0.01,
-    hide.ns    = FALSE,
-    size       = 5) +
-  labs(title = "InvSimpson", x = NULL, y = "InvSimpson Index")  +
-  theme_bw(base_size = 12) +
-  theme(panel.spacing       = unit(0.6, "lines"),
-        axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
-        axis.text.y         = element_text(size = 10),
-        axis.title          = element_text(size = 11),
-        strip.background    = element_rect(fill = "grey90", color = "black"),
-        strip.text          = element_text(face = "bold", size = 11),
-        plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
-        legend.position     = "none",
-        panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
-        panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
+                  aes(x = Treatmentcode, y = InvSimpson, fill = Treatmentcode)) +
+                  geom_jitter(aes(fill = Treatmentcode),
+                  color = "black",
+                  width = 0.15,
+                  size = 1.8,
+                  alpha = 0.85,
+                  shape = 21,
+                  stroke = 0.4) +
+                  geom_boxplot(width = 0.55,
+                  outlier.shape = NA,
+                  color = "black",
+                  alpha = 0.5) +
+                  facet_wrap(~TP, nrow = 1) +
+                  scale_fill_manual(values = c("Placebo"= "#648FFF","Azithromycin" = "#EE6AA7"))+
+                  stat_pvalue_manual(
+                  stat.test_InvSimpson,
+                  label      = "p.adj.signif",
+                  tip.length = 0.01,
+                  hide.ns    = FALSE,
+                  size       = 5) +
+                 labs(title = "InvSimpson",x = NULL,y = "InvSimpson Index")  +
+                 theme_bw(base_size = 12) +
+                 theme(panel.spacing       = unit(0.6, "lines"),
+                 axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
+                 axis.text.y         = element_text(size = 10),
+                 axis.title          = element_text(size = 11),
+                 strip.background    = element_rect(fill = "grey90", color = "black"),
+                 strip.text          = element_text(face = "bold", size = 11),
+                 plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
+                 legend.position     = "none",
+                 panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
+                 panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
 
 plot_InvSimpson
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_InvSimpson.png", plot = plot_InvSimpson, width = 7.8, height = 7.8, dpi = 800)
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_InvSimpson.png", plot = plot_InvSimpson,width = 7.8,height = 7.8,dpi = 800)
 
 # Combined figure
-All_Alpha_D_Plot <- plot_Shannon + plot_Simpson + plot_InvSimpson
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_All_Metrics.png", plot = All_Alpha_D_Plot, width = 16, height = 8, dpi = 800)
+All_Alpha_D_Plot<-plot_Shannon+plot_Simpson+plot_InvSimpson 
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_diversity_plot_All_Metrics.png", plot = All_Alpha_D_Plot,width = 16,height = 8,dpi = 800)
 
 # ── Placebo vs Azithromycin within each household type ────────────────────────
 
-Alpha_merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Alpha_merged_Meta_estimate_richness.csv", check.names = F)
-Alpha_merged_Meta$Type <- factor(Alpha_merged_Meta$Type, levels = c("Unique", "Multiple"))
-Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode, levels = c("Placebo", "Azithromycin"))
+Alpha_merged_Meta <-read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Alpha_merged_Meta_estimate_richness.csv", check.names =F)
+Alpha_merged_Meta$Type <- factor(Alpha_merged_Meta$Type,levels = c("Unique", "Multiple"))
+Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode,levels = c("Placebo", "Azithromycin"))
 
 # Facets: Type (rows) x TP (columns)
 
@@ -183,14 +181,14 @@ stat.test_Shannon_type <- Alpha_merged_Meta %>%
   add_xy_position(x = "Treatmentcode")
 
 plot_Shannon_type <- ggplot(Alpha_merged_Meta,
-                            aes(x = Treatmentcode, y = Shannon, fill = Treatmentcode)) +
+  aes(x = Treatmentcode, y = Shannon, fill = Treatmentcode)) +
   geom_jitter(color = "black", width = 0.15, size = 1.6, alpha = 0.8, shape = 21, stroke = 0.4) +
   geom_boxplot(width = 0.55, outlier.shape = NA, color = "black", alpha = 0.5) +
   facet_grid(Type ~ TP) +
   scale_fill_manual(values = c("Placebo" = "#648FFF", "Azithromycin" = "#EE6AA7")) +
   stat_pvalue_manual(stat.test_Shannon_type, label = "p.adj.signif",
                      tip.length = 0.01, hide.ns = FALSE, size = 3.5, bracket.size = 0.3) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.15)))  +
+scale_y_continuous(expand = expansion(mult = c(0.05, 0.15)))  +
   labs(title = "Shannon diversity (Placebo vs Azithromycin)",
        x = NULL, y = "Shannon Index") +
   theme_bw(base_size = 12) +
@@ -239,7 +237,7 @@ plot_Simpson_type <- ggplot(
   )
 
 print(plot_Simpson_type)
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_Simpson_by_Type_stratified.png", plot_Simpson_type, width = 6.5, height = 7, dpi = 800)
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/1.Alpha_Diversity_Overall/alpha_Simpson_by_Type_stratified.png",plot_Simpson_type, width = 6.5, height = 7, dpi = 800)
 
 # InvSimpson
 stat.test_InvSimpson_type <- Alpha_merged_Meta %>%
@@ -292,7 +290,7 @@ stat.test_Shannon_by_treatment <- Alpha_merged_Meta %>%
   add_xy_position(x = "Type")
 
 plot_Shannon_by_treatment <- ggplot(Alpha_merged_Meta,
-                                    aes(x = Type, y = Shannon, fill = Type)) +
+                              aes(x = Type, y = Shannon, fill = Type)) +
   geom_jitter(color = "black", width = 0.15, size = 1.6, alpha = 0.8, shape = 21, stroke = 0.4) +
   geom_boxplot(width = 0.55, outlier.shape = NA, color = "black", alpha = 0.5) +
   facet_grid(Treatmentcode ~ TP) +
@@ -325,7 +323,7 @@ stat.test_Simpson_by_treatment <- Alpha_merged_Meta %>%
   add_xy_position(x = "Type")
 
 plot_Simpson_by_treatment <- ggplot(Alpha_merged_Meta,
-                                    aes(x = Type, y = Simpson, fill = Type)) +
+                              aes(x = Type, y = Simpson, fill = Type)) +
   geom_jitter(color = "black", width = 0.15, size = 1.6, alpha = 0.8, shape = 21, stroke = 0.4) +
   geom_boxplot(width = 0.55, outlier.shape = NA, color = "black", alpha = 0.5) +
   facet_grid(Treatmentcode ~ TP) +
@@ -359,7 +357,7 @@ stat.test_InvSimpson_by_treatment <- Alpha_merged_Meta %>%
   add_xy_position(x = "Type")
 
 plot_InvSimpson_by_treatment <- ggplot(Alpha_merged_Meta,
-                                       aes(x = Type, y = InvSimpson, fill = Type)) +
+                                 aes(x = Type, y = InvSimpson, fill = Type)) +
   geom_jitter(color = "black", width = 0.15, size = 1.6, alpha = 0.8, shape = 21, stroke = 0.4) +
   geom_boxplot(width = 0.55, outlier.shape = NA, color = "black", alpha = 0.5) +
   facet_grid(Treatmentcode ~ TP) +

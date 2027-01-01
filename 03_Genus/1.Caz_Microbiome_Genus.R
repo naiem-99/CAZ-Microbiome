@@ -1,7 +1,3 @@
-# ── Genus-level phyloseq object ───────────────────────────────────────────────
-
-# Builds and saves the raw, relative-abundance and long-format genus data.
-
 # ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4")
@@ -20,8 +16,7 @@ library(phyloseq)
 list.files()
 rm(list = ls());gc()
 
-# Metadata
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 
 # ── Genus abundance matrix ────────────────────────────────────────────────────
 
@@ -35,43 +30,41 @@ Genus_Abun_MaT <- read.csv(
   "/Users/mdnaiemhossain/4.Caz-Micro-v4/1.Analysis_Output_Data_All/genus_filtered_matrix.csv",
   check.names = FALSE) %>%
   select(-taxonomy_id, -taxonomy_lvl, -contains(".bracken_frac")) %>%
-  rename_with(~ gsub("\\.filtered\\.bracken_num", "", .)) %>% column_to_rownames("name") %>%
+  rename_with(~ gsub("\\.filtered\\.bracken_num", "", .))%>%column_to_rownames("name") %>%   
   t() %>%
   as.data.frame() %>%
   rownames_to_column("SampleID") %>%
-  mutate(SampleID = str_replace(SampleID, "(DS-)(\\d+)$", function(x) {
-    prefix <- str_match(x, "(DS-)")[, 2]
-    num    <- str_match(x, "(\\d+)$")[, 2]
+  mutate(SampleID = str_replace(SampleID,"(DS-)(\\d+)$",function(x) {
+    prefix <- str_match(x, "(DS-)")[,2]
+    num    <- str_match(x, "(\\d+)$")[,2]
     paste0(prefix, str_pad(num, width = 4, pad = "0"))}))
 
 dim(Genus_Abun_MaT)
 
-# Same import, with viral genera excluded
-Genus_Abun_MaT <- read.csv(
+  Genus_Abun_MaT <- read.csv(
   "/Users/mdnaiemhossain/4.Caz-Micro-v4/1.Analysis_Output_Data_All/genus_filtered_matrix.csv",
   check.names = FALSE) %>%
   select(-taxonomy_id, -taxonomy_lvl, -contains(".bracken_frac")) %>%
-  rename_with(~ gsub("\\.filtered\\.bracken_num", "", .)) %>% column_to_rownames("name") %>%
+  rename_with(~ gsub("\\.filtered\\.bracken_num", "", .))%>%column_to_rownames("name") %>%   
   t() %>%
   as.data.frame() %>%
-  rownames_to_column("SampleID") %>% select(-matches("virus", ignore.case = TRUE)) %>%
-  mutate(SampleID = str_replace(SampleID, "(DS-)(\\d+)$", function(x) {
-    prefix <- str_match(x, "(DS-)")[, 2]
-    num    <- str_match(x, "(\\d+)$")[, 2]
+  rownames_to_column("SampleID") %>%select(-matches("virus", ignore.case = TRUE))%>%
+  mutate(SampleID = str_replace(SampleID,"(DS-)(\\d+)$",function(x) {
+    prefix <- str_match(x, "(DS-)")[,2]
+    num    <- str_match(x, "(\\d+)$")[,2]
     paste0(prefix, str_pad(num, width = 4, pad = "0"))}))
 
 dim(Genus_Abun_MaT)
 
-write.csv(Genus_Abun_MaT, "/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/genus_processed_matrix.csv", row.names = FALSE)
+write.csv(Genus_Abun_MaT,"/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/genus_processed_matrix.csv",row.names = FALSE)
 
-# Load the metadata
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = FALSE)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = FALSE)
 
 # Keep only samples that have metadata
-Genus_Abun_MaT <- Genus_Abun_MaT %>% filter(SampleID %in% Merged_Meta$SampleID)
+Genus_Abun_MaT <- Genus_Abun_MaT %>%filter(SampleID %in% Merged_Meta$SampleID)
 
 # Abundance matrix (samples x genera)
-Abundence_Matrix_Genus <- Genus_Abun_MaT %>% column_to_rownames("SampleID") %>% data.matrix()
+Abundence_Matrix_Genus <- Genus_Abun_MaT %>%column_to_rownames("SampleID") %>%data.matrix()
 
 # Metadata for the matched samples
 Merged_Meta_req_Genus <- Merged_Meta %>%
@@ -94,17 +87,17 @@ tax_Genus <- tax_table(as.matrix(tax_Genus))
 Physeq_Genus <- phyloseq(OTU_Genus, META_Genus, tax_Genus)
 
 # Drop empty samples and taxa
-Physeq_Genus <- Physeq_Genus %>% prune_samples(sample_sums(.) > 0, .) %>% prune_taxa(taxa_sums(.) > 0, .)
+Physeq_Genus <- Physeq_Genus %>%prune_samples(sample_sums(.) > 0, .) %>%prune_taxa(taxa_sums(.) > 0, .)
 
 saveRDS(
   Physeq_Genus,
   "/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/Physeq_Genus.rds")
 
 # Relative abundance
-Physeq_Genus_TC <- transform_sample_counts(Physeq_Genus, function(x) x / sum(x))
+Physeq_Genus_TC <- transform_sample_counts(Physeq_Genus,function(x) x / sum(x))
 
-saveRDS(Physeq_Genus_TC, "/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/Physeq_Genus_TC.rds")
+saveRDS(Physeq_Genus_TC,"/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/Physeq_Genus_TC.rds")
 
 # Long format for plots
 Physeq_Genus_LF <- psmelt(Physeq_Genus_TC)
-saveRDS(Physeq_Genus_LF, "/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/Physeq_Genus_LF.rds")
+saveRDS(Physeq_Genus_LF,"/Users/mdnaiemhossain/4.Caz-Micro-v4/2.Analysis/1.Overall/5.Genus_Analysis/Physeq_Genus_LF.rds")

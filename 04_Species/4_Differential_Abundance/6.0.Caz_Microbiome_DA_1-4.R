@@ -17,7 +17,7 @@ library(phyloseq)
 list.files()
 rm(list = ls());gc()
 
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 
@@ -83,20 +83,20 @@ merged_LEFSE_1to4 <- rbind(D01_1to4, D04_1to4, D180_1to4) %>%
 head(merged_LEFSE_1to4)
 
 write.csv(merged_LEFSE_1to4,
-  "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Merged_LEFSE_1to4years.csv", row.names = FALSE)
+  "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Merged_LEFSE_1to4years.csv",row.names = FALSE)
 
-merged_LEFSE_1to4 <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Merged_LEFSE_1to4years.csv", check.names = FALSE)
+merged_LEFSE_1to4 <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Merged_LEFSE_1to4years.csv",check.names = FALSE)
 
 # ── Step 4: Top 10 taxa per timepoint and group ───────────────────────────────
 
 # Top 10 by absolute LDA score within each Timepoint x Enrich_group
-Top10_LEFSE_1to4 <- merged_LEFSE_1to4 %>% group_by(Timepoint, Enrich_group) %>% slice_max(order_by = abs(LDA_score), n = 10) %>% ungroup()
+Top10_LEFSE_1to4 <- merged_LEFSE_1to4 %>%group_by(Timepoint, Enrich_group) %>%slice_max(order_by = abs(LDA_score), n = 10) %>%ungroup()
 
 Top10_LEFSE_1to4 <- data.frame(Top10_LEFSE_1to4)
 
-write.csv(Top10_LEFSE_1to4, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Top10_LEFSE_1to4years.csv", row.names = FALSE)
+write.csv(Top10_LEFSE_1to4,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Top10_LEFSE_1to4years.csv",row.names = FALSE)
 
-Top10_LEFSE_1to4 <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Top10_LEFSE_1to4years.csv", check.names = FALSE)
+Top10_LEFSE_1to4 <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Top10_LEFSE_1to4years.csv",check.names = FALSE)
 
 # ── Step 5: Split by timepoint for plotting ───────────────────────────────────
 
@@ -157,7 +157,7 @@ Final_LEFSE_Plot_01_1to4 <- final_plot_01_1to4 +
 
 Final_LEFSE_Plot_01_1to4
 
-ggsave(filename = "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/LEFSE_D01_1to4years.png", plot     = Final_LEFSE_Plot_01_1to4, width    = 8, height = 8, dpi = 800)
+ggsave(filename = "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/LEFSE_D01_1to4years.png",plot     = Final_LEFSE_Plot_01_1to4,width    = 8, height = 8, dpi = 800)
 
 # ── Step 7: LEfSe plot, D-04 ──────────────────────────────────────────────────
 

@@ -109,7 +109,7 @@ stat_plot <- stat_test %>%
 
 # ── Step 7: Colors ────────────────────────────────────────────────────────────
 
-tx_colors <- c("Placebo" = "#00CDCD", "Azithromycin" = "#FF3E96")
+tx_colors <- c("Placebo" = "#00CDCD","Azithromycin" = "#FF3E96")
 
 # ── Step 8: Plot ──────────────────────────────────────────────────────────────
 
@@ -141,7 +141,7 @@ p_dot <- ggplot(df_long,
     size       = 14,
     color      = "black") +
 
-  facet_wrap(~Sp_label,
+  facet_wrap(~ Sp_label,
              ncol   = 5,
              scales = "free_y") +
 
@@ -211,5 +211,5 @@ ggsave(
 
 # ── Step 10: Export Wilcoxon table ────────────────────────────────────────────
 
-write.csv(stat_test %>% select(Sp_label, group1, group2, n1, n2,
-statistic, p, p.adj, p.adj.signif), "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Wilcox_LEfSe_D04_1to4.csv", row.names = FALSE)
+write.csv(stat_test %>%select(Sp_label, group1, group2, n1, n2,
+statistic, p, p.adj, p.adj.signif),"/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Wilcox_LEfSe_D04_1to4.csv",row.names = FALSE)

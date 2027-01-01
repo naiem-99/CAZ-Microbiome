@@ -5,7 +5,6 @@ library(lmerTest)
 
 Alpha_merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Alpha_merged_Meta_estimate_richness.csv", check.names = FALSE)
 
-# Factor levels
 Alpha_merged_Meta$TP            <- factor(Alpha_merged_Meta$TP, levels = c("D-01", "D-04", "D-180"))
 Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode, levels = c("Placebo", "Azithromycin"))
 Alpha_merged_Meta$CAZ_HH        <- factor(Alpha_merged_Meta$CAZ_HH)
@@ -21,7 +20,6 @@ library(ggpubr)
 library(rstatix)
 library(dplyr)
 
-# Factor levels
 Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode,
                                           levels = c("Placebo", "Azithromycin"))
 Alpha_merged_Meta$TP <- factor(Alpha_merged_Meta$TP,
@@ -36,7 +34,7 @@ summary(mod_shannon)
 anova(mod_shannon)
 
 # Pairwise Placebo vs Azithromycin contrasts, within each TP
-emm_contrasts <- emmeans(mod_shannon, pairwise ~ Treatmentcode | TP, adjust = "tukey")$contrasts %>% as.data.frame()
+emm_contrasts <- emmeans(mod_shannon, pairwise ~ Treatmentcode | TP,adjust = "tukey")$contrasts %>%as.data.frame()
 
 emm_contrasts
 
@@ -61,7 +59,6 @@ stat.test_Shannon <- Alpha_merged_Meta %>%
 
 stat.test_Shannon
 
-# Plot
 plot_Shannon <- ggplot(
   Alpha_merged_Meta,
   aes(x = Treatmentcode, y = Shannon, fill = Treatmentcode)) +
@@ -111,7 +108,6 @@ library(ggplot2)
 library(ggpubr)
 library(dplyr)
 
-# Factor levels
 Alpha_merged_Meta$Treatmentcode <- factor(Alpha_merged_Meta$Treatmentcode,
                                           levels = c("Placebo", "Azithromycin"))
 Alpha_merged_Meta$TP <- factor(Alpha_merged_Meta$TP,
@@ -154,7 +150,6 @@ stat.test_Shannon <- emm_contrasts %>%
 
 stat.test_Shannon
 
-# Plot
 plot_Shannon <- ggplot(
   Alpha_merged_Meta,
   aes(x = Treatmentcode, y = Shannon, fill = Treatmentcode)) +

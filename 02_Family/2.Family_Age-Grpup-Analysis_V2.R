@@ -1,8 +1,5 @@
 # ── Family-level analysis by age group ────────────────────────────────────────
 
-# Stacked bars, Enterobacteriaceae boxplots, alluvial, line and area plots for
-# the Unique samples, split into 1-4 years and >=5 years.
-
 # ── Section 1: Setup and data ─────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family")
@@ -20,11 +17,9 @@ library(rstatix)
 rm(list = ls()); gc()
 set.seed(123)
 
-# Output directory
 out_dir <- "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Age_Group/"
 
-# Metadata
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = FALSE)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = FALSE)
 
 # Family abundance matrix
 Caz_Family <- read.csv(
@@ -45,18 +40,18 @@ Caz_Family <- read.csv(
     }))
 
 # Save processed files
-dir.create("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam", showWarnings = FALSE, recursive = TRUE)
-write.csv(Caz_Family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_processed.csv", row.names = FALSE)
+dir.create("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam",showWarnings = FALSE, recursive = TRUE)
+write.csv(Caz_Family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_processed.csv",row.names = FALSE)
 Merged_Family <- Merged_Meta %>% left_join(Caz_Family, by = "SampleID")
-write.csv(Merged_Family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_merged.csv", row.names = FALSE)
+write.csv(Merged_Family,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_merged.csv",row.names = FALSE)
 
 # ── Section 2: Phyloseq object ────────────────────────────────────────────────
 
 # Abundance matrix (samples x families)
-Abundence_Matrix_Family <- Caz_Family %>% filter(SampleID %in% Merged_Family$SampleID) %>% column_to_rownames("SampleID") %>% data.matrix()
+Abundence_Matrix_Family <- Caz_Family %>%filter(SampleID %in% Merged_Family$SampleID) %>%column_to_rownames("SampleID") %>%data.matrix()
 
 # Metadata without 12204-DS-0009 (sequencing-run error)
-Merged_Meta_req_Family <- Merged_Meta %>% filter(SampleID != "12204-DS-0009") %>% column_to_rownames("SampleID")
+Merged_Meta_req_Family <- Merged_Meta %>%filter(SampleID != "12204-DS-0009") %>%column_to_rownames("SampleID")
 
 # Match the sample order of the two tables
 Abundence_Matrix_Family <- Abundence_Matrix_Family[rownames(Merged_Meta_req_Family), , drop = FALSE]
@@ -70,17 +65,15 @@ tax_family   <- tax_table(as.matrix(tax_family))
 
 # Assemble and drop empty samples and taxa
 Physeq_family <- phyloseq(OTU_Family, META_Family, tax_family)
-Physeq_family <- prune_samples(sample_sums(Physeq_family) > 0, Physeq_family)
-Physeq_family <- prune_taxa(taxa_sums(Physeq_family) > 0, Physeq_family)
+Physeq_family <- prune_samples(sample_sums(Physeq_family) > 0,Physeq_family)
+Physeq_family <- prune_taxa(taxa_sums(Physeq_family) > 0,Physeq_family)
 
-# Save
-saveRDS(Physeq_family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
+saveRDS(Physeq_family,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
 
 Physeq_family <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
 
 # ── Section 3: Stacked bar plots by age group ─────────────────────────────────
 
-# Consistent colour palette
 family_colors <- c(
   "Bifidobacteriaceae" = "#8DD3C7",
   "Oscillospiraceae"   = "#FFFFB3",
@@ -158,7 +151,7 @@ ps_1_4 <- subset_samples(Physeq_family,
 bar_1_4 <- make_stacked_bar(ps_1_4, "1-4 yrs")
 bar_1_4
 
-ggsave(file.path(out_dir, "Family_stacked_bar_1_4.png"), plot = bar_1_4, width = 8.5, height = 8, dpi = 800)
+ggsave(file.path(out_dir, "Family_stacked_bar_1_4.png"),plot = bar_1_4, width = 8.5, height = 8, dpi = 800)
 
 # 3b. Age >=5 years
 ps_5plus <- subset_samples(Physeq_family,
@@ -194,7 +187,6 @@ stat_entero <- df_entero %>%
   add_significance() %>%
   add_xy_position(x = "Age_Group", dodge = 1)
 
-# Plot
 p_entero <- ggplot(df_entero,
                    aes(x = Age_Group, y = Abundance,
                        fill = Treatmentcode)) +
@@ -360,21 +352,21 @@ make_alluvial_plot <- function(plot_df, title_text) {
 
 # 5a. Age 1-4 years
 plot_data_1_4  <- make_alluvial_data(ps_1_4)
-alluvial_1_4   <- make_alluvial_plot(plot_data_1_4, "Family Level Relative Abundance (1- 4 years)")
+alluvial_1_4   <- make_alluvial_plot(plot_data_1_4,"Family Level Relative Abundance (1- 4 years)")
 alluvial_1_4
-ggsave(file.path(out_dir, "Family_alluvial_1_4.png"), plot = alluvial_1_4, width = 7.5, height = 8, dpi = 900)
-ggsave(file.path(out_dir, "Family_alluvial_1_4.pdf"), plot = alluvial_1_4, width = 7.5, height = 8)
+ggsave(file.path(out_dir, "Family_alluvial_1_4.png"),plot = alluvial_1_4, width = 7.5, height = 8, dpi = 900)
+ggsave(file.path(out_dir, "Family_alluvial_1_4.pdf"),plot = alluvial_1_4, width = 7.5, height = 8)
 
 # 5b. Age >=5 years
 plot_data_5plus <- make_alluvial_data(ps_5plus)
 
-alluvial_5plus  <- make_alluvial_plot(plot_data_5plus, "Family Level Relative Abundance (>=5 years)")
+alluvial_5plus  <- make_alluvial_plot(plot_data_5plus,"Family Level Relative Abundance (>=5 years)")
 
 alluvial_5plus
 
-ggsave(file.path(out_dir, "Family_alluvial_5plus.png"), plot = alluvial_5plus, width = 7.5, height = 8, dpi = 900)
+ggsave(file.path(out_dir, "Family_alluvial_5plus.png"),plot = alluvial_5plus, width = 7.5, height = 8, dpi = 900)
 
-ggsave(file.path(out_dir, "Family_alluvial_5plus.pdf"), plot = alluvial_5plus, width = 7.5, height = 8)
+ggsave(file.path(out_dir, "Family_alluvial_5plus.pdf"),plot = alluvial_5plus, width = 7.5, height = 8)
 
 # ── Section 5, alternative: alluvial plots without helper functions ───────────
 
@@ -599,7 +591,7 @@ ggsave(file.path(out_dir, "Family_alluvial_5plus.pdf"), plot = alluvial_5plus, w
 se <- function(x) sd(x, na.rm = TRUE) / sqrt(sum(!is.na(x)))
 
 # Relative abundance
-Physeq_family_RA <- Physeq_family %>% transform_sample_counts(function(x) x / sum(x)) %>% prune_taxa(taxa_sums(.) > 0, .)
+Physeq_family_RA <- Physeq_family %>%transform_sample_counts(function(x) x / sum(x)) %>%prune_taxa(taxa_sums(.) > 0, .)
 
 df_melt <- Physeq_family_RA %>% psmelt()
 
@@ -635,7 +627,7 @@ stat_test <- df_raw %>%
   add_significance("p.adj") %>%
   ungroup()
 
-print(stat_test %>% select(Family, TP, p, p.adj, p.adj.signif) %>% arrange(p.adj))
+print(stat_test %>%select(Family, TP, p, p.adj, p.adj.signif) %>%arrange(p.adj))
 
 # Star label positions
 panel_max <- df_top10 %>%
@@ -643,9 +635,8 @@ panel_max <- df_top10 %>%
   summarise(panel_top = max(mean_pct + se_pct, na.rm = TRUE),
             .groups = "drop")
 
-stat_labels <- stat_test %>% left_join(panel_max, by = c("Family", "TP")) %>% mutate(y_star = panel_top * 1.08)
+stat_labels <- stat_test %>%left_join(panel_max, by = c("Family", "TP")) %>%mutate(y_star = panel_top * 1.08)
 
-# Line colours
 line_colors <- c(
   "Bifidobacteriaceae" = "#8DD3C7",
   "Oscillospiraceae"   = "#BFBF00",
@@ -658,7 +649,6 @@ line_colors <- c(
   "Lactobacillaceae"   = "#999999",
   "Streptococcaceae"   = "#BC80BD")
 
-# Plot
 p_line <- ggplot(df_top10,
                  aes(x = TP, y = mean_pct,
                      color = Treatmentcode,
@@ -732,14 +722,13 @@ p_line <- ggplot(df_top10,
 
 p_line
 
-ggsave(file.path(out_dir, "Family_linegraph_top10_overall.png"), plot = p_line, width = 22, height = 10, dpi = 800, bg = "white")
+ggsave(file.path(out_dir, "Family_linegraph_top10_overall.png"),plot = p_line, width = 22, height = 10, dpi = 800, bg = "white")
 
-write.csv(stat_test %>% select(Family, TP, group1, group2, n1, n2, statistic, p, p.adj, p.adj.signif),
-                     file.path(out_dir, "Wilcox_top10_families_overall.csv"), row.names = FALSE)
+write.csv(stat_test %>%select(Family, TP, group1, group2, n1, n2,statistic, p, p.adj, p.adj.signif),
+                     file.path(out_dir, "Wilcox_top10_families_overall.csv"),row.names = FALSE)
 
 # ── Section 7: Stacked area plots by age group ────────────────────────────────
 
-# NPG colour palette
 area_colors <- c(
   "Bifidobacteriaceae" = "#4DBBD5",
   "Oscillospiraceae"   = "#E64B35",
@@ -880,7 +869,7 @@ ggsave(file.path(out_dir, "Family_area_plot_1_4.pdf"),
 # 7b. Age >=5 years
 area_data_5plus <- make_area_data(ps_5plus)
 
-area_plot_5plus <- make_area_plot(area_data_5plus, "Family-level Relative Abundance \u2014 Age \u22655 years")
+area_plot_5plus <- make_area_plot(area_data_5plus,"Family-level Relative Abundance \u2014 Age \u22655 years")
 
 area_plot_5plus
 
