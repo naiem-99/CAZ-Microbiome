@@ -3,9 +3,8 @@
 set -euo pipefail
 shopt -s nullglob
 
-# ===============================
-# LOAD PYTHON
-# ===============================
+# ── Load Python ───────────────────────────────────────────────────────────────
+
 module load python-3.9.18
 
 # Make "python" available for Bracken
@@ -13,14 +12,12 @@ mkdir -p ~/bin
 ln -sf $(which python3) ~/bin/python
 export PATH=~/bin:$PATH
 
-# ===============================
-# BRACKEN PATH
-# ===============================
+# ── Bracken path ──────────────────────────────────────────────────────────────
+
 export PATH="/nfs/users/nfs_m/ma32/tools/Bracken:$PATH"
 
-# ===============================
-# PATHS
-# ===============================
+# ── Paths ─────────────────────────────────────────────────────────────────────
+
 KRAKEN_DB="/data/pam/team216/ma32/scratch/metagenome/caz/kraken2_braken_db"
 
 REPORT_DIR="/data/pam/team216/ma32/scratch/metagenome/caz/report_kraken2_bacteria"
@@ -32,9 +29,8 @@ LEVEL="S"
 
 mkdir -p "${OUT_DIR}"
 
-# ===============================
-# RUN BRACKEN
-# ===============================
+# ── Run Bracken ───────────────────────────────────────────────────────────────
+
 for REPORT in "${REPORT_DIR}"/*.kreport; do
 
     SAMPLE=$(basename "${REPORT}" .kreport)

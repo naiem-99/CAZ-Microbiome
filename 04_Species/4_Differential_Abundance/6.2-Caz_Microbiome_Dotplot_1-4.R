@@ -1,8 +1,6 @@
-# ================================================================
-# Box + dot plot — Top LEfSe D04 species
-# Age: 1-4 years | D-04
-# Publication ready — uniform dot size, no size aesthetic
-# ================================================================
+# ── Box and dot plots of the D-04 LEfSe species: age 1-4 years ────────────────
+
+# ── Setup ─────────────────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years")
 
@@ -18,17 +16,20 @@ set.seed(123)
 
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 
-# ── STEP 1: Subset — 1-4 years | D-04 ───────────────────────────
+# ── Step 1: Subset to age 1-4 years, D-04 ─────────────────────────────────────
+
 ps_sub <- subset_samples(Physeq_Species,
                          Type      == "Unique"     &
                            Age_Group == "1-4 years"  &
                            TP        == "D-04")
 ps_sub <- prune_taxa(taxa_sums(ps_sub) > 0, ps_sub)
 
-# ── STEP 2: Relative abundance ───────────────────────────────────
+# ── Step 2: Relative abundance ────────────────────────────────────────────────
+
 ps_ra <- transform_sample_counts(ps_sub, function(x) x / sum(x))
 
-# ── STEP 3: Species from LEfSe D04 1-4 years ────────────────────
+# ── Step 3: Species from LEfSe (D-04, age 1-4 years) ──────────────────────────
+
 azm_species <- c(
   "Streptococcus pasteurianus",
   "Streptococcus lutetiensis",
@@ -55,7 +56,8 @@ plc_species <- c(
 
 all_species <- c(azm_species, plc_species)
 
-# ── STEP 4: Long-format data ─────────────────────────────────────
+# ── Step 4: Long-format data ──────────────────────────────────────────────────
+
 df_long <- ps_ra %>%
   psmelt() %>%
   filter(OTU %in% all_species) %>%
@@ -78,7 +80,8 @@ if (length(missing) > 0) {
   cat(paste(" -", missing, collapse = "\n"), "\n")
 }
 
-# ── STEP 5: Wilcoxon ─────────────────────────────────────────────
+# ── Step 5: Wilcoxon test ─────────────────────────────────────────────────────
+
 stat_test <- df_long %>%
   group_by(Sp_label) %>%
   wilcox_test(Abundance_pct ~ Treatmentcode) %>%
@@ -91,7 +94,8 @@ print(stat_test %>%
         select(Sp_label, p, p.adj, p.adj.signif) %>%
         arrange(p.adj))
 
-# ── STEP 6: Bracket positions ────────────────────────────────────
+# ── Step 6: Bracket positions ─────────────────────────────────────────────────
+
 panel_max <- df_long %>%
   group_by(Sp_label) %>%
   summarise(max_y = max(Abundance_pct, na.rm = TRUE) * 1.15,
@@ -103,24 +107,24 @@ stat_plot <- stat_test %>%
          xmin       = 1,
          xmax       = 2)
 
-# ── STEP 7: Colours ──────────────────────────────────────────────
-tx_colors <- c("Placebo" = "#00CDCD","Azithromycin" = "#FF3E96")
+# ── Step 7: Colors ────────────────────────────────────────────────────────────
 
-# ── STEP 8: Plot ─────────────────────────────────────────────────
+tx_colors <- c("Placebo" = "#00CDCD", "Azithromycin" = "#FF3E96")
+
+# ── Step 8: Plot ──────────────────────────────────────────────────────────────
+
 p_dot <- ggplot(df_long,
                 aes(x    = Treatmentcode,
                     y    = Abundance_pct,
                     fill = Treatmentcode)) +
-  
-  # Boxplot
+
   geom_boxplot(
     width         = 0.5,
     outlier.shape = NA,
     alpha         = 0.45,
     color         = "black",
     linewidth     = 0.45) +
-  
-  # Jitter — uniform size, no size aesthetic
+
   geom_jitter(
     shape  = 21,
     size   = 3,
@@ -128,8 +132,7 @@ p_dot <- ggplot(df_long,
     stroke = 0.3,
     alpha  = 0.80,
     width  = 0.18) +
-  
-  # Significance brackets
+
   stat_pvalue_manual(
     data       = stat_plot,
     label      = "p.adj.signif",
@@ -137,25 +140,22 @@ p_dot <- ggplot(df_long,
     hide.ns    = FALSE,
     size       = 14,
     color      = "black") +
-  
-  # Facet — 5 columns
-  facet_wrap(~ Sp_label,
+
+  facet_wrap(~Sp_label,
              ncol   = 5,
              scales = "free_y") +
-  
-  # Y axis
+
   scale_y_continuous(
     labels = function(x) paste0(round(x, 2), "%"),
     expand = expansion(mult = c(0.02, 0.22))) +
-  
+
   scale_fill_manual(values = tx_colors) +
-  
+
   labs(
-    #title = "LEfSe Biomarkers at D04 \u2014 Age: 1\u20134 years",
     x     = NULL,
     y     = "Relative Abundance (%)",
     fill  = "Treatment") +
-  
+
   theme_bw(base_size = 11) +
   theme(
     plot.title         = element_text(hjust = 0.5,
@@ -190,10 +190,10 @@ p_dot <- ggplot(df_long,
     legend.key.size    = unit(4, "mm"),
     plot.margin        = margin(12, 10, 10, 10))
 
-
 p_dot
 
-# ── STEP 9: Save ─────────────────────────────────────────────────
+# ── Step 9: Save ──────────────────────────────────────────────────────────────
+
 ggsave(
   filename = "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/LEfSe_D04_1to4_boxplot.png",
   plot     = p_dot,
@@ -209,9 +209,7 @@ ggsave(
   height   = 16,
   bg       = "white")
 
+# ── Step 10: Export Wilcoxon table ────────────────────────────────────────────
 
-# ── STEP 10: Export Wilcoxon table ───────────────────────────────
-write.csv(stat_test %>%select(Sp_label, group1, group2, n1, n2,
-statistic, p, p.adj, p.adj.signif),"/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Wilcox_LEfSe_D04_1to4.csv",row.names = FALSE)
-#--------------------------------------------------------------------------------------------------------------#
-
+write.csv(stat_test %>% select(Sp_label, group1, group2, n1, n2,
+statistic, p, p.adj, p.adj.signif), "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/1-4_years/Wilcox_LEfSe_D04_1to4.csv", row.names = FALSE)
