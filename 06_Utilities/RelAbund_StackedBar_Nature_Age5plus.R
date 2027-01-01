@@ -296,7 +296,6 @@ for (i in seq_along(strip_idx)) {
   j          <- strip_idx[i]
   strip_grob <- g$grobs[[j]]
 
-  # Strip background
   rect_idx <- which(sapply(
     strip_grob$children,
     function(x) inherits(x, "rect") || inherits(x, "roundrect")

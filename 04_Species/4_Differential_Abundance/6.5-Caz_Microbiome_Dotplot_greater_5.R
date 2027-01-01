@@ -140,7 +140,7 @@ p_dot <- ggplot(df_long,
     size       = 14,
     color      = "black") +
 
-  facet_wrap(~Sp_label,
+  facet_wrap(~ Sp_label,
              ncol   = 5,
              scales = "free_y") +
 
@@ -210,7 +210,7 @@ ggsave(
 
 # ── Step 10: Export Wilcoxon table ────────────────────────────────────────────
 
-write.csv(stat_test %>% select(Sp_label, group1, group2, n1, n2,
+write.csv(stat_test %>%select(Sp_label, group1, group2, n1, n2,
           statistic, p, p.adj, p.adj.signif),
   "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Age/5_or_greater/Wilcox_LEfSe_D04_5plus.csv",
   row.names = FALSE)

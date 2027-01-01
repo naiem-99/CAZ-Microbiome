@@ -1,8 +1,3 @@
-# ── Common Enterobacteriaceae species ─────────────────────────────────────────
-
-# Mean relative abundance by treatment and timepoint, as a figure and as a
-# Word table.
-
 # ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species")
@@ -59,7 +54,7 @@ df_mean_common <- Relative_Ab_Common_Entero_Bacr %>%
             SEAbund      = sd(Abundance, na.rm = TRUE) / sqrt(n()),
            .groups = "drop")
 
-write.csv(df_mean_common, "Common_Enterobacteriaceae_MeanRelAbund_by_TP_Treatment.csv", row.names = FALSE)
+write.csv(df_mean_common, "Common_Enterobacteriaceae_MeanRelAbund_by_TP_Treatment.csv",row.names = FALSE)
 
 # Mean relative abundance across timepoints, faceted by species
 p_common_entero <- ggplot(df_mean_common, aes(x = TP, y = MeanRelAbund,
@@ -70,7 +65,7 @@ p_common_entero <- ggplot(df_mean_common, aes(x = TP, y = MeanRelAbund,
                 width = 0.15, position = position_dodge(0.15)) +
   facet_wrap(~Species, scales = "free_y", ncol = 4) +
   scale_color_manual(values = c("Placebo" = "#D85A30", "Azithromycin" = "#1D9E75")) +
-  labs(x = NULL, y = "Mean relative abundance", color = "Treatment") +
+  labs(x = NULL,y = "Mean relative abundance",color = "Treatment") +
   theme_bw(base_size = 12) +
   theme(
     strip.text       = element_text(size = 11, face = "italic"),

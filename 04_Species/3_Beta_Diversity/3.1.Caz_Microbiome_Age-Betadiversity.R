@@ -1,7 +1,3 @@
-# ── Beta diversity (Bray-Curtis PCoA) by age group ────────────────────────────
-
-# PERMANOVA of age group x timepoint with permutations restricted by household.
-
 # ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/3.1.Beta_Div_Age")
@@ -18,7 +14,7 @@ library(tibble)
 library(phyloseq)
 list.files()
 rm(list = ls());gc()
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
 library(vegan)
 library(dplyr)
@@ -29,7 +25,7 @@ library(phyloseq)
 
 # ── Load the data ─────────────────────────────────────────────────────────────
 
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 Physeq_Species_TC <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species_transform_sample_counts.rds")
 Physeq_Species_LF <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species_LF.rds")
@@ -58,7 +54,7 @@ Phyloseq_sp_Uni_Age <- transform_sample_counts(Phyloseq_sp_Uni_Age, function(x) 
 Phyloseq_sp_Uni_Age <- prune_samples(sample_sums(Phyloseq_sp_Uni_Age) > 0, Phyloseq_sp_Uni_Age)
 Phyloseq_sp_Uni_Age <- prune_taxa(taxa_sums(Phyloseq_sp_Uni_Age) > 0, Phyloseq_sp_Uni_Age)
 
-sample_data(Phyloseq_sp_Uni_Age)$Age_Group <- factor(sample_data(Phyloseq_sp_Uni_Age)$Age_Group, levels = c("1-4 years", ">=5 years"))
+sample_data(Phyloseq_sp_Uni_Age)$Age_Group <- factor(sample_data(Phyloseq_sp_Uni_Age)$Age_Group,levels = c("1-4 years", ">=5 years"))
 
 table(sample_data(Phyloseq_sp_Uni_Age)$Age_Group)
 
@@ -509,8 +505,8 @@ plot_14_D01 <- ggplot(df_14_D01,
   annotate("text", x = Inf, y = Inf, label = label_14_D01,
            hjust = 1.05, vjust = 1.3, fontface = "italic",
            size = 3.8, color = "grey10") +
-  scale_color_manual(name = NULL, values = trt_colors) +
-  scale_fill_manual(name = NULL, values  = trt_colors) +
+  scale_color_manual(name= NULL,values = trt_colors) +
+  scale_fill_manual(name= NULL,values  = trt_colors) +
   coord_fixed() +
   labs(caption  = "D-01",
        x     = paste0("PCoA1 (", round(eig_14_D01[1], 1), "%)"),
@@ -518,7 +514,7 @@ plot_14_D01 <- ggplot(df_14_D01,
        color = "Treatment", fill = "Treatment") +
   theme_bw(base_size = 12) +
   theme(plot.caption    = element_text(hjust = 0.5, face = "bold", size = 13,
-                                       margin = margin(t = 8)),
+                                       margin = margin(t = 8)),  
         axis.title       = element_text(face = "bold", size = 11),
         panel.grid.major = element_line(color = "grey92", linewidth = 0.35),
         panel.grid.minor = element_blank(),
@@ -535,8 +531,8 @@ plot_14_D04 <- ggplot(df_14_D04,
   annotate("text", x = Inf, y = Inf, label = label_14_D04,
            hjust = 1.05, vjust = 1.3, fontface = "italic",
            size = 3.8, color = "grey10") +
-  scale_color_manual(name = NULL, values = trt_colors) +
-  scale_fill_manual(name = NULL, values  = trt_colors) +
+  scale_color_manual(name= NULL,values = trt_colors) +
+  scale_fill_manual(name= NULL,values  = trt_colors) +
   coord_fixed() +
   labs(caption = "D-04",
        x     = paste0("PCoA1 (", round(eig_14_D04[1], 1), "%)"),
@@ -559,8 +555,8 @@ plot_14_D180 <- ggplot(df_14_D180,
   annotate("text", x = Inf, y = Inf, label = label_14_D180,
            hjust = 1.05, vjust = 1.3, fontface = "italic",
            size = 3.8, color = "grey10") +
-  scale_color_manual(name = NULL, values = trt_colors) +
-  scale_fill_manual(name = NULL, values  = trt_colors) +
+  scale_color_manual(name= NULL,values = trt_colors) +
+  scale_fill_manual(name= NULL,values  = trt_colors) +
   coord_fixed() +
   labs(caption  = "D-180",
        x     = paste0("PCoA1 (", round(eig_14_D180[1], 1), "%)"),
@@ -673,8 +669,8 @@ plot_5p_D01 <- ggplot(df_5p_D01,
   annotate("text", x = Inf, y = Inf, label = label_5p_D01,
            hjust = 1.05, vjust = 1.3, fontface = "italic",
            size = 3.8, color = "grey10") +
-  scale_color_manual(name = NULL, values = trt_colors) +
-  scale_fill_manual(name = NULL, values  = trt_colors) +
+  scale_color_manual(name= NULL,values = trt_colors) +
+  scale_fill_manual(name= NULL,values  = trt_colors) +
   coord_fixed() +
   labs(caption = "D-01",
        x     = paste0("PCoA1 (", round(eig_5p_D01[1], 1), "%)"),
@@ -697,8 +693,8 @@ plot_5p_D04 <- ggplot(df_5p_D04,
   annotate("text", x = Inf, y = Inf, label = label_5p_D04,
            hjust = 1.05, vjust = 1.3, fontface = "italic",
            size = 3.8, color = "grey10") +
-  scale_color_manual(name = NULL, values = trt_colors) +
-  scale_fill_manual(name = NULL, values  = trt_colors) +
+  scale_color_manual(name= NULL,values = trt_colors) +
+  scale_fill_manual(name= NULL,values  = trt_colors) +
   coord_fixed() +
   labs(caption  = "D-04",
        x     = paste0("PCoA1 (", round(eig_5p_D04[1], 1), "%)"),
@@ -721,8 +717,8 @@ plot_5p_D180 <- ggplot(df_5p_D180,
   annotate("text", x = Inf, y = Inf, label = label_5p_D180,
            hjust = 1.05, vjust = 1.3, fontface = "italic",
            size = 3.8, color = "grey10") +
-  scale_color_manual(name = NULL, values = trt_colors) +
-  scale_fill_manual(name = NULL, values  = trt_colors) +
+  scale_color_manual(name= NULL,values = trt_colors) +
+  scale_fill_manual(name= NULL,values  = trt_colors) +
   coord_fixed() +
   labs(caption = "D-180",
        x     = paste0("PCoA1 (", round(eig_5p_D180[1], 1), "%)"),

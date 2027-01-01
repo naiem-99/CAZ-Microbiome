@@ -1,5 +1,3 @@
-# ── Beta diversity (Bray-Curtis PCoA): all samples ────────────────────────────
-
 # ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/3.0.Beta_Diversity_Overall")
@@ -16,7 +14,7 @@ library(tibble)
 library(phyloseq)
 list.files()
 rm(list = ls());gc()
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
 
 library(vegan)
@@ -30,7 +28,7 @@ library(phyloseq)
 
 # ── Load the data ─────────────────────────────────────────────────────────────
 
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 Physeq_Species_TC <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species_transform_sample_counts.rds")
 Physeq_Species_LF <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species_LF.rds")
@@ -43,7 +41,7 @@ library(ggplot2)
 library(dplyr)
 
 sample_data(Physeq_Species_TC)$Treatmentcode <- factor(sample_data(Physeq_Species_TC)$Treatmentcode,
-                                                       levels = c("Placebo", "Azithromycin"))
+  levels = c("Placebo", "Azithromycin"))
 
 physeq_D01 <- subset_samples(Physeq_Species_TC, TP == "D-01")
 physeq_D01 <- prune_taxa(taxa_sums(physeq_D01) > 0, physeq_D01)
@@ -134,8 +132,8 @@ plot_D01 <- ggplot(
     fontface = "italic",
     size = 3.8
   ) +
-  scale_color_manual(name = NULL, values = tp_colors) +
-  scale_fill_manual(name = NULL, values = tp_colors) +
+  scale_color_manual(name= NULL,values = tp_colors) +
+  scale_fill_manual(name= NULL,values = tp_colors) +
   coord_fixed() +
   labs(
     caption  = "D-01",
@@ -167,8 +165,8 @@ plot_D04 <- ggplot(
     fontface = "italic",
     size = 3.8
   ) +
-  scale_color_manual(name = NULL, values = tp_colors) +
-  scale_fill_manual(name = NULL, values = tp_colors) +
+  scale_color_manual(name= NULL,values = tp_colors) +
+  scale_fill_manual(name = NULL,values = tp_colors) +
   coord_fixed() +
   labs(
     caption = "D-04",
@@ -201,8 +199,8 @@ plot_D180 <- ggplot(
     fontface = "italic",
     size = 3.8
   ) +
-  scale_color_manual(name = NULL, values = tp_colors) +
-  scale_fill_manual(name = NULL, values = tp_colors) +
+  scale_color_manual(name= NULL,values = tp_colors) +
+  scale_fill_manual(name= NULL,values = tp_colors) +
   coord_fixed() +
   labs(
     caption = "D-180",
@@ -231,7 +229,7 @@ combined_plot <- (plot_D01 | plot_D04 | plot_D180) +
     legend.title = element_text(face = "bold", size = 12),
     legend.text = element_text(size = 12),
     legend.key = element_rect(fill = "white", color = NA)
-  )
+)
 
 combined_plot
 
@@ -283,9 +281,7 @@ table(meta_df$Type, meta_df$Age_Group)
 set.seed(123)
 
 # Terms: row 1 = TP, row 2 = Treatmentcode, row 3 = TP:Treatmentcode.
-# Also considered: household type (Type) as an extra term, and betadisper()
-# dispersion checks on TP, Treatmentcode and Type.
-permanova_res <- adonis2(bray_dist ~ TP * Treatmentcode, data = meta_df, permutations = 999, by = "terms", strata = meta_df$CAZ_HH)
+permanova_res <- adonis2(bray_dist ~ TP * Treatmentcode,data = meta_df, permutations = 999,by = "terms", strata = meta_df$CAZ_HH)
 print(permanova_res)
 format_p <- function(p) { if (is.na(p)) return("NA"); if (round(p, 3) == 0) "< 0.001" else as.character(round(p, 3)) }
 
@@ -373,7 +369,7 @@ beta_plot <- ggplot(ord_df, aes(x     = Axis.1,
 
   coord_fixed() +
 
-  theme_classic(base_size = 13) + theme(
+theme_classic(base_size = 13) +theme(
     plot.title       = element_text(hjust  = 0.5,
                                     face   = "bold",
                                     size   = 14,
@@ -423,4 +419,4 @@ beta_plot <- ggplot(ord_df, aes(x     = Axis.1,
 beta_plot
 
 ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/3.0.Beta_Diversity_Overall/beta_bray_TP_Treatment.png",
-       plot   = beta_plot, width  = 8, height = 7, dpi    = 600, bg     = "white")
+       plot   = beta_plot,width  = 8, height = 7,dpi    = 600, bg     = "white")

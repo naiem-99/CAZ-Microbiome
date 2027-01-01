@@ -17,7 +17,7 @@ library(phyloseq)
 list.files()
 rm(list = ls());gc()
 
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 
@@ -36,7 +36,7 @@ Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processe
 
 # Unique samples only
 
-Phyloseq_sp_Uni_Age_5plus <- subset_samples(Physeq_Species,
+Phyloseq_sp_Uni_Age_5plus<-subset_samples(Physeq_Species,
                Type == "Unique" &
                  Age_Group ==  ">=5 years")
 

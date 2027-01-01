@@ -1,8 +1,3 @@
-# ── Family-level composition and Enterobacteriaceae abundance (all samples) ───
-
-# Stacked bar and alluvial plots of the main families, and Placebo vs
-# Azithromycin comparison of Enterobacteriaceae, without splitting by age.
-
 # ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family")
@@ -22,46 +17,44 @@ rm(list = ls());gc()
 
 # ── Abundance data ────────────────────────────────────────────────────────────
 
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 
-Caz_Family <- read.csv(
+Caz_Family <-read.csv(
   "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/family_Bacteria_matrix.csv",
   check.names = FALSE) %>%
   select(-taxonomy_id, -taxonomy_lvl, -contains(".bracken_frac")) %>%
-  rename_with(~ gsub("\\.bracken_num", "", .)) %>% column_to_rownames("name") %>%
+  rename_with(~ gsub("\\.bracken_num", "", .))%>%column_to_rownames("name") %>%   
   t() %>%
   as.data.frame() %>%
   rownames_to_column("SampleID") %>%
-  mutate(SampleID = str_replace(SampleID, "(DS-)(\\d+)$", function(x) {
-    prefix <- str_match(x, "(DS-)")[, 2]
-    num    <- str_match(x, "(\\d+)$")[, 2]
+  mutate(SampleID = str_replace(SampleID,"(DS-)(\\d+)$",function(x) {
+    prefix <- str_match(x, "(DS-)")[,2]
+    num    <- str_match(x, "(\\d+)$")[,2]
     paste0(prefix, str_pad(num, width = 4, pad = "0"))}))
 
 dim(Caz_Family)
 
 # Check which families were removed by the bacterial filtering step
-Caz_Family_1 <- Caz_Family %>% column_to_rownames("SampleID") %>% t() %>% as.data.frame() %>% rownames_to_column("name")
-Caz_Family2 <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/1.Analysis_Output_Data_All/family_abundance_matrix.csv", check.names = FALSE)
-unwanted_family <- Caz_Family2 %>% anti_join(Caz_Family_1, by = "name") %>% select(name)
+Caz_Family_1 <- Caz_Family %>%column_to_rownames("SampleID") %>%t() %>%as.data.frame() %>%rownames_to_column("name") 
+Caz_Family2 <-read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/1.Analysis_Output_Data_All/family_abundance_matrix.csv",check.names = FALSE)
+unwanted_family <- Caz_Family2%>%anti_join(Caz_Family_1, by="name") %>%select(name)
 
-write.csv(unwanted_family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/unwanted_family.csv", row.names = F)
+write.csv(unwanted_family,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/unwanted_family.csv",row.names = F)
 
 dir.create("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam")
-write.csv(Caz_Family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_processed.csv", row.names = F)
-Merged_Family <- Merged_Meta %>% left_join(Caz_Family, by = "SampleID")
+write.csv(Caz_Family,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_processed.csv",row.names = F)
+Merged_Family <- Merged_Meta%>%left_join(Caz_Family , by = "SampleID")
 dim(Merged_Family)
-write.csv(Merged_Family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_merged.csv", row.names = F)
+write.csv(Merged_Family,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Caz_Family_merged.csv",row.names = F)
 
-# Merge with the metadata
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
 
 # Abundance matrix (samples x families)
-Abundence_Matrix_Family <- Caz_Family %>% dplyr::filter(SampleID %in% Merged_Family$SampleID) %>% column_to_rownames("SampleID") %>% data.matrix()
+Abundence_Matrix_Family <- Caz_Family %>%dplyr::filter(SampleID %in% Merged_Family$SampleID) %>%column_to_rownames("SampleID") %>%data.matrix()
 dim(Abundence_Matrix_Family)
 
-# 12204-DS-0009 is removed because of a sequencing-run error
-Merged_Meta_req_Family <- Merged_Meta %>% filter(SampleID != "12204-DS-0009") %>% column_to_rownames("SampleID")
+Merged_Meta_req_Family <- Merged_Meta %>% filter(SampleID!="12204-DS-0009")%>%column_to_rownames("SampleID")
 dim(Merged_Meta_req_Family)
 dim(Caz_Family)
 
@@ -80,12 +73,12 @@ Physeq_family <- phyloseq(OTU_Family, META_Family, tax_family)
 
 # Drop empty samples and taxa
 Physeq_family <- prune_samples(sample_sums(Physeq_family) > 0, Physeq_family)
-Physeq_family <- prune_taxa(taxa_sums(Physeq_family) > 0, Physeq_family)
-saveRDS(Physeq_family, "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
+Physeq_family <- prune_taxa(taxa_sums(Physeq_family)>0, Physeq_family)
+saveRDS(Physeq_family,"/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
 Physeq_family <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
 
 # Relative abundance
-Physeq_rel_family <- transform_sample_counts(Physeq_family, function(x) x / sum(x))
+Physeq_rel_family <- transform_sample_counts(Physeq_family,function(x) x / sum(x))
 
 # ── Stacked bar plot ──────────────────────────────────────────────────────────
 
@@ -102,27 +95,27 @@ family_colors <- c(
   "Streptococcaceae"     = "#BC80BD",
   "Others"               = "#CCEBC5"
 )
-topN = 10  # all other families are grouped as "Others"
+topN = 10# all others will be grouped in "Others"
 
-topfamily <- Physeq_rel_family %>%  psmelt %>% group_by(Family) %>% summarise(Abundance = sum(Abundance)) %>%
-  arrange(desc(Abundance)) %>% mutate(aggFamily = as.factor(case_when(
-    row_number() <= topN ~ Family, row_number() > topN ~ 'Others'))) %>%
-  dplyr::select(-Abundance) %>% head(n = topN + 1)
+topfamily <- Physeq_rel_family %>%  psmelt %>% group_by(Family) %>% summarise(Abundance=sum(Abundance))%>%
+           arrange(desc(Abundance)) %>% mutate(aggFamily=as.factor(case_when(
+           row_number()<=topN~Family, row_number()>topN~'Others'))) %>% 
+           dplyr::select(-Abundance) %>%head(n=topN+1)
 
 topfamily
 
 # Mean abundance per timepoint and treatment
 plotData_family <- Physeq_rel_family %>%
-  psmelt %>% inner_join(., topfamily, by = "Family") %>%
-  aggregate(Abundance ~ TP + aggFamily + Treatmentcode, data = ., FUN = mean) %>%
-  mutate(Treatmentcode = factor(Treatmentcode,
-                                levels = c("Placebo",
-                                           "Azithromycin"))) %>%
-  rename(Family = aggFamily)
+               psmelt %>%inner_join(.,topfamily, by="Family") %>%
+               aggregate(Abundance~TP+aggFamily+Treatmentcode,data=., FUN=mean)%>%
+               mutate(Treatmentcode=factor(Treatmentcode,
+                                           levels=c("Placebo",
+                                                    "Azithromycin")))%>%
+               rename(Family=aggFamily)
 
-plotData_family$Family <- factor(plotData_family$Family, levels = plotData_family %>% group_by(Family) %>%
+plotData_family$Family <- factor(plotData_family$Family,levels = plotData_family %>%group_by(Family) %>%
                                    summarise(total = sum(Abundance)) %>%
-                                   arrange(desc(total)) %>% pull(Family))
+                                   arrange(desc(total)) %>%pull(Family))
 
 # Colors from RColorBrewer Set3 (top 10 + Others)
 family_colors <- c(
@@ -139,12 +132,12 @@ family_colors <- c(
   "Others"               = "#CCEBC5"
 )
 
-Family_stacked_bar <- ggplot(plotData_family, aes(x = Treatmentcode, y = Abundance, fill = Family)) +
-  geom_bar(stat = "identity", position = "fill", width = 0.9, color = "black", size = 0.1) +
+Family_stacked_bar <- ggplot(plotData_family,aes(x = Treatmentcode, y = Abundance, fill = Family)) +
+  geom_bar(stat = "identity",position = "fill",width = 0.9,color = "black",size = 0.1) +
   facet_grid(~TP, scales = "fixed", space = "fixed") +
-  scale_y_continuous(labels = scales::percent_format(accuracy = 1), expand = c(0, 0)) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1),expand = c(0, 0)) +
   scale_x_discrete(expand = c(0, 0)) +
-  scale_fill_manual(values = family_colors) +
+  scale_fill_manual(values = family_colors)+
   labs(title = "Family-Level Microbial Composition (Overall)",
        x = "",
        y = "Relative Abundance (%)",
@@ -159,9 +152,8 @@ Family_stacked_bar <- ggplot(plotData_family, aes(x = Treatmentcode, y = Abundan
         legend.title = element_text(face = "bold"))
 Family_stacked_bar
 dir.create("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis")
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/Family_stacked_bar_Overall.png", plot = Family_stacked_bar, width = 8.5, height = 8, dpi = 800)
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/Family_stacked_bar_Overall.png", plot = Family_stacked_bar,width = 8.5,height = 8,dpi=800)
 
-# Long format
 df_long <- phy_to_ldf(Physeq_family, transform.counts = "compositional")
 
 # ── Enterobacteriaceae: Placebo vs Azithromycin ───────────────────────────────
@@ -169,90 +161,90 @@ df_long <- phy_to_ldf(Physeq_family, transform.counts = "compositional")
 library(dplyr)
 
 # https://web.stanford.edu/class/bios221/Pune/Labs/Lab_phyloseq/Phyloseq_Lab.html
-Relative_Ab_Enter <- Physeq_rel_family %>% psmelt() %>% filter(Family == "Enterobacteriaceae") %>% mutate(Treatmentcode = factor(Treatmentcode, levels = c("Placebo", "Azithromycin")))
-Relative_Ab_Enter$Treatmentcode <- factor(Relative_Ab_Enter$Treatmentcode, levels = c("Placebo", "Azithromycin"))
-Relative_Ab_Enter$TP <- factor(Relative_Ab_Enter$TP, levels = c("D-01", "D-04", "D-180"))
+Relative_Ab_Enter <- Physeq_rel_family %>%psmelt() %>%filter(Family == "Enterobacteriaceae") %>%mutate(Treatmentcode = factor(Treatmentcode,levels = c("Placebo","Azithromycin")))
+Relative_Ab_Enter$Treatmentcode <- factor(Relative_Ab_Enter$Treatmentcode,levels = c("Placebo", "Azithromycin"))
+Relative_Ab_Enter$TP <- factor(Relative_Ab_Enter$TP,levels = c("D-01", "D-04", "D-180"))
 
 shapiro.test(Relative_Ab_Enter$Abundance)
 library(ggpubr)
 library(dplyr)
 library(rstatix)
 library(ggplot2)
-stat.tes_RA <- Relative_Ab_Enter %>% group_by(TP) %>% wilcox_test(Abundance ~ Treatmentcode, paired = FALSE) %>% adjust_pvalue(method = "BH") %>% add_significance() %>% add_xy_position(x = "Treatmentcode")
+stat.tes_RA <- Relative_Ab_Enter %>%group_by(TP) %>%wilcox_test(Abundance ~ Treatmentcode, paired = FALSE)%>%adjust_pvalue(method = "BH") %>%add_significance() %>%add_xy_position(x = "Treatmentcode")
 
 Final_ploT_RA_En_over <- ggplot(
-  Relative_Ab_Enter,
-  aes(x = Treatmentcode, y = Abundance,
-      fill = Treatmentcode)) +
-  geom_jitter(
-    aes(fill = Treatmentcode),
-    color = "black",
-    width = 0.15,
-    size = 1.8,
-    alpha = 0.85,
-    shape = 21,
-    stroke = 0.4) +
-  geom_boxplot(width = 0.6,
-               outlier.shape = NA,
-               color = "black",
-               alpha = 0.5) +
-  facet_wrap(~TP, nrow = 1) +
-  scale_fill_manual(values = c("Placebo" = "#4DBBD5",
+                         Relative_Ab_Enter,
+                          aes(x = Treatmentcode, y = Abundance, 
+                           fill = Treatmentcode)) +
+                           geom_jitter(
+                           aes(fill = Treatmentcode),
+                           color = "black",
+                           width = 0.15,
+                           size = 1.8,
+                           alpha = 0.85,
+                           shape = 21,
+                           stroke = 0.4) +
+                           geom_boxplot(width = 0.6,
+                                        outlier.shape = NA,
+                                        color = "black",
+                                        alpha = 0.5) +
+                          facet_wrap(~TP, nrow = 1) +
+                          scale_fill_manual(values = c("Placebo" = "#4DBBD5",
                                "Azithromycin" = "#DA70D6")) +
-  stat_pvalue_manual(stat.tes_RA, label = "p.adj.signif",
-                     tip.length = 0.01, hide.ns = FALSE, size = 5) +
-  labs(x = "Treatment",
-       y = "Relative Abundance",
-       title = "Enterobacteriaceae Relative Abundance (Overall)") +
-  theme_bw(base_size = 12) +
-  theme(panel.spacing       = unit(0.6, "lines"),
-        axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
-        axis.text.y         = element_text(size = 10),
-        axis.title          = element_text(size = 11),
-        strip.background    = element_rect(fill = "grey90", color = "black"),
-        strip.text          = element_text(face = "bold", size = 11),
-        plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
-        legend.position     = "top",
-        panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
-        panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
+                          stat_pvalue_manual(stat.tes_RA, label = "p.adj.signif",
+                          tip.length = 0.01, hide.ns = FALSE, size = 5) +
+                          labs(x = "Treatment",
+                          y = "Relative Abundance",
+                          title = "Enterobacteriaceae Relative Abundance (Overall)") +
+                          theme_bw(base_size = 12) +
+                          theme(panel.spacing       = unit(0.6, "lines"),
+                         axis.text.x         = element_text(angle = 45, hjust = 1, size = 10),
+                         axis.text.y         = element_text(size = 10),
+                         axis.title          = element_text(size = 11),
+                         strip.background    = element_rect(fill = "grey90", color = "black"),
+                         strip.text          = element_text(face = "bold", size = 11),
+                         plot.title          = element_text(hjust = 0.5, face = "bold", size = 12),
+                         legend.position     = "top",
+                         panel.grid.major    = element_line(color = "grey85", linewidth = 0.4),
+                         panel.grid.minor    = element_line(color = "grey92", linewidth = 0.2))
 
 Final_ploT_RA_En_over
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/Final_ploT_RA_En_over.png", plot = Final_ploT_RA_En_over, width = 5.5, height = 6, dpi = 800)
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/Final_ploT_RA_En_over.png", plot = Final_ploT_RA_En_over,width = 5.5,height = 6,dpi=800)
 
 # ── Enterobacteriaceae: sensitivity analysis without outliers ─────────────────
 
 # Outliers are flagged within each TP x Treatmentcode group (1.5 x IQR rule)
 
 Relative_Ab_Enter_outlier_check <- Relative_Ab_Enter %>%
-  group_by(TP, Treatmentcode) %>%
-  mutate(Q1 = quantile(Abundance, 0.25, na.rm = TRUE),
-         Q3 = quantile(Abundance, 0.75, na.rm = TRUE),
-         IQR_value = IQR(Abundance, na.rm = TRUE),
-         lower_limit = Q1 - 1.5 * IQR_value,
-         upper_limit = Q3 + 1.5 * IQR_value,
+                                  group_by(TP, Treatmentcode) %>%
+                                  mutate(Q1 = quantile(Abundance, 0.25, na.rm = TRUE),
+                                  Q3 = quantile(Abundance, 0.75, na.rm = TRUE),
+                                  IQR_value = IQR(Abundance, na.rm = TRUE),
+                                  lower_limit = Q1 - 1.5 * IQR_value,
+                                  upper_limit = Q3 + 1.5 * IQR_value,
 
-         # Zero-heavy data: if IQR = 0, do not automatically remove
-         # all non-zero values
-         is_outlier = ifelse(IQR_value > 0,
-                             Abundance < lower_limit | Abundance > upper_limit,
-                             FALSE)) %>% ungroup()
+                                # Zero-heavy data: if IQR = 0, do not automatically remove
+                                # all non-zero values
+                                is_outlier = ifelse(IQR_value > 0,
+                                Abundance < lower_limit | Abundance > upper_limit,
+                                FALSE)) %>%ungroup()
 
 # Number of outliers removed
 outlier_summary <- Relative_Ab_Enter_outlier_check %>%
-  group_by(TP, Treatmentcode) %>% summarise(total_n = n(),
-                                            outlier_removed = sum(is_outlier, na.rm = TRUE),
-                                            remaining_n = total_n - outlier_removed,
-                                            .groups = "drop")
+  group_by(TP, Treatmentcode) %>%summarise(total_n = n(),
+    outlier_removed = sum(is_outlier, na.rm = TRUE),
+    remaining_n = total_n - outlier_removed,
+    .groups = "drop")
 
 outlier_summary
 
-Removed_outliers <- Relative_Ab_Enter_outlier_check %>% filter(is_outlier == TRUE)
+Removed_outliers <- Relative_Ab_Enter_outlier_check %>%filter(is_outlier == TRUE)
 
 Removed_outliers
 
 # Cleaned dataset
-Relative_Ab_Enter_no_outlier <- Relative_Ab_Enter_outlier_check %>% filter(is_outlier == FALSE) %>%
-  select(-Q1, -Q3, -IQR_value, -lower_limit, -upper_limit, -is_outlier)
+Relative_Ab_Enter_no_outlier <- Relative_Ab_Enter_outlier_check %>%filter(is_outlier == FALSE) %>%
+  select(-Q1, -Q3, -IQR_value,-lower_limit, -upper_limit,-is_outlier)
 
 # Wilcoxon test after outlier removal
 stat_RA_clean <- Relative_Ab_Enter_no_outlier %>%
@@ -316,12 +308,11 @@ Final_plot_RA_clean <- ggplot(
 
 Final_plot_RA_clean
 
-ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/Final_ploT_RA_En_over_no_out.png", plot = Final_plot_RA_clean, width = 5.5, height = 6, dpi = 800)
+ggsave("/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/Final_ploT_RA_En_over_no_out.png", plot = Final_plot_RA_clean,width = 5.5,height = 6,dpi=800)
 dev.off()
 
 # ── Family-level alluvial plot ────────────────────────────────────────────────
 
-# All samples, with no age-group or Type subsetting.
 # Ten fixed families + Others.
 # Facets: Placebo (top), Azithromycin (bottom).
 
@@ -335,11 +326,9 @@ library(tibble)
 rm(list = ls()); gc()
 set.seed(123)
 
-# Load the phyloseq object
 Physeq_family <- readRDS(
   "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
 
-# Output directory
 out_dir <- "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -426,7 +415,7 @@ p_alluvial <- ggplot(
     linewidth = 0.25,
     na.rm     = TRUE) +
 
-  facet_wrap(~Treatmentcode, ncol = 1, strip.position = "right") +
+  facet_wrap(~ Treatmentcode, ncol = 1, strip.position = "right") +
 
   scale_y_continuous(
     limits = c(0, 1),
@@ -543,11 +532,9 @@ family_colors <- c(
   "Others"               = "#CCEBC5"
 )
 
-# Load the phyloseq object
 Physeq_family <- readRDS(
   "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/Processed_File_Fam/Physeq_family.rds")
 
-# Output directory
 out_dir <- "/Users/mdnaiemhossain/4.Caz-Micro-v4/Family/1.Family_Analysis/"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 

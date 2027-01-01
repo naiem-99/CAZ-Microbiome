@@ -1,5 +1,3 @@
-# ── LEfSe differential abundance between timepoints, within each arm ──────────
-
 # ── Working directory ─────────────────────────────────────────────────────────
 
 setwd("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species")
@@ -23,7 +21,7 @@ list.files()
 rm(list = ls());gc()
 out_dir <- "/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/1.Species_Analysis/6.Differential_Analysis_Timepoints"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv", check.names = F)
+Merged_Meta <- read.csv("/Users/mdnaiemhossain/4.Caz-Micro-v4/0.Meta_Data/Merged_CAZ_Meta.csv",check.names = F)
 dim(Merged_Meta)
 Physeq_Species <- readRDS("/Users/mdnaiemhossain/4.Caz-Micro-v4/Species/Processed_File_Species/Physeq_Species.rds")
 
@@ -165,9 +163,9 @@ merged_LEFSE_TP <- merged_LEFSE_TP %>%
   mutate(padj_BH = p.adjust(pvalue, method = "BH")) %>%
   ungroup()
 
-merged_LEFSE_TP %>% group_by(Contrast) %>% summarise(n_markers = n(), n_sig_padj_BH = sum(padj_BH < 0.05))
+merged_LEFSE_TP %>%group_by(Contrast) %>%summarise(n_markers = n(),n_sig_padj_BH = sum(padj_BH < 0.05))
 
-write.csv(merged_LEFSE_TP, file.path(out_dir, "merged_LEFSE_within_arm_timepoints.csv"), row.names = FALSE)
+write.csv(merged_LEFSE_TP,file.path(out_dir, "merged_LEFSE_within_arm_timepoints.csv"),row.names = FALSE)
 
 merged_LEFSE_TP <- read.csv(
   file.path(out_dir, "merged_LEFSE_within_arm_timepoints.csv"), check.names = FALSE)
@@ -198,239 +196,239 @@ AZM_01_180_plot <- Top10_LEFSE_TP %>% filter(Contrast == "Azithromycin: D-01 vs 
 # ── Plot 1: Placebo, D-01 vs D-04 ─────────────────────────────────────────────
 
 header_plot_PLA_01_04 <- ggplot() +
-  annotate("text", x = -1.1, y = 0.5, label = "D-01", fontface = "bold", size = 5) +
-  annotate("text", x = 1.1, y = 0.5, label = "D-04", fontface = "bold", size = 5) +
+  annotate("text",x = -1.1,y = 0.5,label = "D-01",fontface = "bold",size = 5) +
+  annotate("text",x = 1.1,y = 0.5,label = "D-04",fontface = "bold",size = 5) +
   xlim(-2.0, 2.0) + ylim(0, 1) + theme_void()
 
 main_plot_PLA_01_04 <- ggplot(PLA_01_04_plot,
                               aes(x = reorder(Differential_Taxa, LDA_score),
-                                  y = LDA_score, fill = -log10(padj_BH))) +
-  geom_col(width = 0.72, color = "black", linewidth = 0.3) +
+                                  y = LDA_score,fill = -log10(padj_BH))) +
+  geom_col(width = 0.72,color = "black",linewidth = 0.3) +
   coord_flip() +
-  scale_fill_gradient(low = "#FEE8C8", high = "#B30000",
+  scale_fill_gradient(low = "#FEE8C8",high = "#B30000",
                       name = expression(-log[10](padj))) +
   scale_y_continuous(
     limits = c(-1, 1) * max(abs(PLA_01_04_plot$LDA_score)) * 1.15,
     breaks = seq(-5, 5, 1),
     expand = expansion(mult = c(0.02, 0.02))) +
-  labs(x = NULL, y = "LDA Score") +
+  labs(x = NULL,y = "LDA Score") +
   theme_classic(base_size = 15) +
   theme(
-    axis.text.y = element_text(face = "italic", size = 11),
+    axis.text.y = element_text(face = "italic",size = 11),
     axis.text.x = element_text(size = 11),
-    axis.title.x = element_text(face = "bold", size = 15),
+    axis.title.x = element_text(face = "bold",size = 15),
     legend.title = element_text(face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8))
+    panel.border = element_rect(color = "black",fill = NA,linewidth = 0.8))
 
 final_plot_PLA_01_04 <- header_plot_PLA_01_04 / main_plot_PLA_01_04 + plot_layout(heights = c(0.7, 8))
 
 Final_LEFSE_PLA_01_04 <- final_plot_PLA_01_04 + plot_annotation(
   title = "LEfSe Biomarkers: Placebo, D-01 vs D-04",
   theme = theme(plot.title = element_text(
-    hjust = 0.5, face = "bold", size = 20,
+    hjust = 0.5,face = "bold",size = 20,
     margin = margin(b = 10))))
 
 Final_LEFSE_PLA_01_04
 
 ggsave(filename = file.path(out_dir, "LEFSE_Placebo_D01_vs_D04.png"),
-       plot = Final_LEFSE_PLA_01_04, width = 8, height = 8, dpi = 800)
+       plot = Final_LEFSE_PLA_01_04,width = 8,height = 8,dpi = 800)
 
 # ── Plot 2: Placebo, D-04 vs D-180 ────────────────────────────────────────────
 
 header_plot_PLA_04_180 <- ggplot() +
-  annotate("text", x = -1.1, y = 0.5, label = "D-04", fontface = "bold", size = 5) +
-  annotate("text", x = 1.1, y = 0.5, label = "D-180", fontface = "bold", size = 5) +
+  annotate("text",x = -1.1,y = 0.5,label = "D-04",fontface = "bold",size = 5) +
+  annotate("text",x = 1.1,y = 0.5,label = "D-180",fontface = "bold",size = 5) +
   xlim(-2.0, 2.0) + ylim(0, 1) + theme_void()
 
 main_plot_PLA_04_180 <- ggplot(PLA_04_180_plot,
                                aes(x = reorder(Differential_Taxa, LDA_score),
-                                   y = LDA_score, fill = -log10(padj_BH))) +
-  geom_col(width = 0.72, color = "black", linewidth = 0.3) +
+                                   y = LDA_score,fill = -log10(padj_BH))) +
+  geom_col(width = 0.72,color = "black",linewidth = 0.3) +
   coord_flip() +
-  scale_fill_gradient(low = "#FEE8C8", high = "#B30000",
+  scale_fill_gradient(low = "#FEE8C8",high = "#B30000",
                       name = expression(-log[10](padj))) +
   scale_y_continuous(
     limits = c(-1, 1) * max(abs(PLA_04_180_plot$LDA_score)) * 1.15,
     breaks = seq(-5, 5, 1),
     expand = expansion(mult = c(0.02, 0.02))) +
-  labs(x = NULL, y = "LDA Score") +
+  labs(x = NULL,y = "LDA Score") +
   theme_classic(base_size = 15) +
   theme(
-    axis.text.y = element_text(face = "italic", size = 11),
+    axis.text.y = element_text(face = "italic",size = 11),
     axis.text.x = element_text(size = 11),
-    axis.title.x = element_text(face = "bold", size = 15),
+    axis.title.x = element_text(face = "bold",size = 15),
     legend.title = element_text(face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8))
+    panel.border = element_rect(color = "black",fill = NA,linewidth = 0.8))
 
 final_plot_PLA_04_180 <- header_plot_PLA_04_180 / main_plot_PLA_04_180 + plot_layout(heights = c(0.7, 8))
 
 Final_LEFSE_PLA_04_180 <- final_plot_PLA_04_180 + plot_annotation(
   title = "LEfSe Biomarkers: Placebo, D-04 vs D-180",
   theme = theme(plot.title = element_text(
-    hjust = 0.5, face = "bold", size = 20,
+    hjust = 0.5,face = "bold",size = 20,
     margin = margin(b = 10))))
 
 Final_LEFSE_PLA_04_180
 
 ggsave(filename = file.path(out_dir, "LEFSE_Placebo_D04_vs_D180.png"),
-       plot = Final_LEFSE_PLA_04_180, width = 8, height = 8, dpi = 800)
+       plot = Final_LEFSE_PLA_04_180,width = 8,height = 8,dpi = 800)
 
 # ── Plot 3: Placebo, D-01 vs D-180 ────────────────────────────────────────────
 
 header_plot_PLA_01_180 <- ggplot() +
-  annotate("text", x = -1.1, y = 0.5, label = "D-01", fontface = "bold", size = 5) +
-  annotate("text", x = 1.1, y = 0.5, label = "D-180", fontface = "bold", size = 5) +
+  annotate("text",x = -1.1,y = 0.5,label = "D-01",fontface = "bold",size = 5) +
+  annotate("text",x = 1.1,y = 0.5,label = "D-180",fontface = "bold",size = 5) +
   xlim(-2.0, 2.0) + ylim(0, 1) + theme_void()
 
 main_plot_PLA_01_180 <- ggplot(PLA_01_180_plot,
                                aes(x = reorder(Differential_Taxa, LDA_score),
-                                   y = LDA_score, fill = -log10(padj_BH))) +
-  geom_col(width = 0.72, color = "black", linewidth = 0.3) +
+                                   y = LDA_score,fill = -log10(padj_BH))) +
+  geom_col(width = 0.72,color = "black",linewidth = 0.3) +
   coord_flip() +
-  scale_fill_gradient(low = "#FEE8C8", high = "#B30000",
+  scale_fill_gradient(low = "#FEE8C8",high = "#B30000",
                       name = expression(-log[10](padj))) +
   scale_y_continuous(
     limits = c(-1, 1) * max(abs(PLA_01_180_plot$LDA_score)) * 1.15,
     breaks = seq(-5, 5, 1),
     expand = expansion(mult = c(0.02, 0.02))) +
-  labs(x = NULL, y = "LDA Score") +
+  labs(x = NULL,y = "LDA Score") +
   theme_classic(base_size = 15) +
   theme(
-    axis.text.y = element_text(face = "italic", size = 11),
+    axis.text.y = element_text(face = "italic",size = 11),
     axis.text.x = element_text(size = 11),
-    axis.title.x = element_text(face = "bold", size = 15),
+    axis.title.x = element_text(face = "bold",size = 15),
     legend.title = element_text(face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8))
+    panel.border = element_rect(color = "black",fill = NA,linewidth = 0.8))
 
 final_plot_PLA_01_180 <- header_plot_PLA_01_180 / main_plot_PLA_01_180 + plot_layout(heights = c(0.7, 8))
 
 Final_LEFSE_PLA_01_180 <- final_plot_PLA_01_180 + plot_annotation(
   title = "LEfSe Biomarkers: Placebo, D-01 vs D-180",
   theme = theme(plot.title = element_text(
-    hjust = 0.5, face = "bold", size = 20,
+    hjust = 0.5,face = "bold",size = 20,
     margin = margin(b = 10))))
 
 Final_LEFSE_PLA_01_180
 
 ggsave(filename = file.path(out_dir, "LEFSE_Placebo_D01_vs_D180.png"),
-       plot = Final_LEFSE_PLA_01_180, width = 8, height = 8, dpi = 800)
+       plot = Final_LEFSE_PLA_01_180,width = 8,height = 8,dpi = 800)
 
 # ── Plot 4: Azithromycin, D-01 vs D-04 ────────────────────────────────────────
 
 header_plot_AZM_01_04 <- ggplot() +
-  annotate("text", x = -1.1, y = 0.5, label = "D-01", fontface = "bold", size = 5) +
-  annotate("text", x = 1.1, y = 0.5, label = "D-04", fontface = "bold", size = 5) +
+  annotate("text",x = -1.1,y = 0.5,label = "D-01",fontface = "bold",size = 5) +
+  annotate("text",x = 1.1,y = 0.5,label = "D-04",fontface = "bold",size = 5) +
   xlim(-2.0, 2.0) + ylim(0, 1) + theme_void()
 
 main_plot_AZM_01_04 <- ggplot(AZM_01_04_plot,
                               aes(x = reorder(Differential_Taxa, LDA_score),
-                                  y = LDA_score, fill = -log10(padj_BH))) +
-  geom_col(width = 0.72, color = "black", linewidth = 0.3) +
+                                  y = LDA_score,fill = -log10(padj_BH))) +
+  geom_col(width = 0.72,color = "black",linewidth = 0.3) +
   coord_flip() +
-  scale_fill_gradient(low = "#FEE8C8", high = "#B30000",
+  scale_fill_gradient(low = "#FEE8C8",high = "#B30000",
                       name = expression(-log[10](padj))) +
   scale_y_continuous(
     limits = c(-1, 1) * max(abs(AZM_01_04_plot$LDA_score)) * 1.15,
     breaks = seq(-5, 5, 1),
     expand = expansion(mult = c(0.02, 0.02))) +
-  labs(x = NULL, y = "LDA Score") +
+  labs(x = NULL,y = "LDA Score") +
   theme_classic(base_size = 15) +
   theme(
-    axis.text.y = element_text(face = "italic", size = 11),
+    axis.text.y = element_text(face = "italic",size = 11),
     axis.text.x = element_text(size = 11),
-    axis.title.x = element_text(face = "bold", size = 15),
+    axis.title.x = element_text(face = "bold",size = 15),
     legend.title = element_text(face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8))
+    panel.border = element_rect(color = "black",fill = NA,linewidth = 0.8))
 
 final_plot_AZM_01_04 <- header_plot_AZM_01_04 / main_plot_AZM_01_04 + plot_layout(heights = c(0.7, 8))
 
 Final_LEFSE_AZM_01_04 <- final_plot_AZM_01_04 + plot_annotation(
   title = "LEfSe Biomarkers: Azithromycin, D-01 vs D-04",
   theme = theme(plot.title = element_text(
-    hjust = 0.5, face = "bold", size = 20,
+    hjust = 0.5,face = "bold",size = 20,
     margin = margin(b = 10))))
 
 Final_LEFSE_AZM_01_04
 
 ggsave(filename = file.path(out_dir, "LEFSE_Azithromycin_D01_vs_D04.png"),
-       plot = Final_LEFSE_AZM_01_04, width = 8, height = 8, dpi = 800)
+       plot = Final_LEFSE_AZM_01_04,width = 8,height = 8,dpi = 800)
 
 # ── Plot 5: Azithromycin, D-04 vs D-180 ───────────────────────────────────────
 
 header_plot_AZM_04_180 <- ggplot() +
-  annotate("text", x = -1.1, y = 0.5, label = "D-04", fontface = "bold", size = 5) +
-  annotate("text", x = 1.1, y = 0.5, label = "D-180", fontface = "bold", size = 5) +
+  annotate("text",x = -1.1,y = 0.5,label = "D-04",fontface = "bold",size = 5) +
+  annotate("text",x = 1.1,y = 0.5,label = "D-180",fontface = "bold",size = 5) +
   xlim(-2.0, 2.0) + ylim(0, 1) + theme_void()
 
 main_plot_AZM_04_180 <- ggplot(AZM_04_180_plot,
                                aes(x = reorder(Differential_Taxa, LDA_score),
-                                   y = LDA_score, fill = -log10(padj_BH))) +
-  geom_col(width = 0.72, color = "black", linewidth = 0.3) +
+                                   y = LDA_score,fill = -log10(padj_BH))) +
+  geom_col(width = 0.72,color = "black",linewidth = 0.3) +
   coord_flip() +
-  scale_fill_gradient(low = "#FEE8C8", high = "#B30000",
+  scale_fill_gradient(low = "#FEE8C8",high = "#B30000",
                       name = expression(-log[10](padj))) +
   scale_y_continuous(
     limits = c(-1, 1) * max(abs(AZM_04_180_plot$LDA_score)) * 1.15,
     breaks = seq(-5, 5, 1),
     expand = expansion(mult = c(0.02, 0.02))) +
-  labs(x = NULL, y = "LDA Score") +
+  labs(x = NULL,y = "LDA Score") +
   theme_classic(base_size = 15) +
   theme(
-    axis.text.y = element_text(face = "italic", size = 11),
+    axis.text.y = element_text(face = "italic",size = 11),
     axis.text.x = element_text(size = 11),
-    axis.title.x = element_text(face = "bold", size = 15),
+    axis.title.x = element_text(face = "bold",size = 15),
     legend.title = element_text(face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8))
+    panel.border = element_rect(color = "black",fill = NA,linewidth = 0.8))
 
 final_plot_AZM_04_180 <- header_plot_AZM_04_180 / main_plot_AZM_04_180 + plot_layout(heights = c(0.7, 8))
 
 Final_LEFSE_AZM_04_180 <- final_plot_AZM_04_180 + plot_annotation(
   title = "LEfSe Biomarkers: Azithromycin, D-04 vs D-180",
   theme = theme(plot.title = element_text(
-    hjust = 0.5, face = "bold", size = 20,
+    hjust = 0.5,face = "bold",size = 20,
     margin = margin(b = 10))))
 
 Final_LEFSE_AZM_04_180
 
 ggsave(filename = file.path(out_dir, "LEFSE_Azithromycin_D04_vs_D180.png"),
-       plot = Final_LEFSE_AZM_04_180, width = 8, height = 8, dpi = 800)
+       plot = Final_LEFSE_AZM_04_180,width = 8,height = 8,dpi = 800)
 
 # ── Plot 6: Azithromycin, D-01 vs D-180 ───────────────────────────────────────
 
 header_plot_AZM_01_180 <- ggplot() +
-  annotate("text", x = -1.1, y = 0.5, label = "D-01", fontface = "bold", size = 5) +
-  annotate("text", x = 1.1, y = 0.5, label = "D-180", fontface = "bold", size = 5) +
+  annotate("text",x = -1.1,y = 0.5,label = "D-01",fontface = "bold",size = 5) +
+  annotate("text",x = 1.1,y = 0.5,label = "D-180",fontface = "bold",size = 5) +
   xlim(-2.0, 2.0) + ylim(0, 1) + theme_void()
 
 main_plot_AZM_01_180 <- ggplot(AZM_01_180_plot,
                                aes(x = reorder(Differential_Taxa, LDA_score),
-                                   y = LDA_score, fill = -log10(padj_BH))) +
-  geom_col(width = 0.72, color = "black", linewidth = 0.3) +
+                                   y = LDA_score,fill = -log10(padj_BH))) +
+  geom_col(width = 0.72,color = "black",linewidth = 0.3) +
   coord_flip() +
-  scale_fill_gradient(low = "#FEE8C8", high = "#B30000",
+  scale_fill_gradient(low = "#FEE8C8",high = "#B30000",
                       name = expression(-log[10](padj))) +
   scale_y_continuous(
     limits = c(-1, 1) * max(abs(AZM_01_180_plot$LDA_score)) * 1.15,
     breaks = seq(-5, 5, 1),
     expand = expansion(mult = c(0.02, 0.02))) +
-  labs(x = NULL, y = "LDA Score") +
+  labs(x = NULL,y = "LDA Score") +
   theme_classic(base_size = 15) +
   theme(
-    axis.text.y = element_text(face = "italic", size = 11),
+    axis.text.y = element_text(face = "italic",size = 11),
     axis.text.x = element_text(size = 11),
-    axis.title.x = element_text(face = "bold", size = 15),
+    axis.title.x = element_text(face = "bold",size = 15),
     legend.title = element_text(face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8))
+    panel.border = element_rect(color = "black",fill = NA,linewidth = 0.8))
 
 final_plot_AZM_01_180 <- header_plot_AZM_01_180 / main_plot_AZM_01_180 + plot_layout(heights = c(0.7, 8))
 
 Final_LEFSE_AZM_01_180 <- final_plot_AZM_01_180 + plot_annotation(
   title = "LEfSe Biomarkers: Azithromycin, D-01 vs D-180",
   theme = theme(plot.title = element_text(
-    hjust = 0.5, face = "bold", size = 20,
+    hjust = 0.5,face = "bold",size = 20,
     margin = margin(b = 10))))
 
 Final_LEFSE_AZM_01_180
 
 ggsave(filename = file.path(out_dir, "LEFSE_Azithromycin_D01_vs_D180.png"),
-       plot = Final_LEFSE_AZM_01_180, width = 8, height = 8, dpi = 800)
+       plot = Final_LEFSE_AZM_01_180,width = 8,height = 8,dpi = 800)
