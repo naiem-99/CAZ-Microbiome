@@ -3,23 +3,20 @@
 set -euo pipefail
 shopt -s nullglob
 
-# ===============================
-# LOAD PYTHON
-# ===============================
+# ── Load Python ───────────────────────────────────────────────────────────────
+
 module load python-3.9.18
 
-# ===============================
-# PATHS
-# ===============================
+# ── Paths ─────────────────────────────────────────────────────────────────────
+
 IN_DIR="/data/pam/team216/ma32/scratch/metagenome/caz/bracken_Family_Bacteria_outputF"
 
 SCRIPT="/nfs/users/nfs_m/ma32/tools/Bracken/analysis_scripts/combine_bracken_outputs.py"
 
 OUT_FILE="${IN_DIR}/family_Bacteria_matrix.tsv"
 
-# ===============================
-# CHECK INPUT
-# ===============================
+# ── Check input ───────────────────────────────────────────────────────────────
+
 cd "$IN_DIR"
 
 FILES=( *.bracken )
@@ -34,9 +31,8 @@ echo "Found ${#FILES[@]} Bracken files"
 echo "First few files:"
 printf '%s\n' "${FILES[@]:0:5}"
 
-# ===============================
-# RUN COMBINE
-# ===============================
+# ── Combine outputs ───────────────────────────────────────────────────────────
+
 echo "Combining Bracken outputs..."
 
 python3 "$SCRIPT" \
